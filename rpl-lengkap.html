@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPL Komprehensif — Rekayasa Perangkat Lunak</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,900;1,300;1,600&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1209;--paper:#F7F3EC;--warm:#EDE6D8;--cream:#F9F6F0;
+  --rust:#B5441A;--amber:#D4781A;--sage:#4A6741;--slate:#3B4F5C;
+  --gold:#C49A2E;--dusty:#7A6B5A;
+  --lr:rgba(181,68,26,.08);--ls:rgba(74,103,65,.08);
+  --lsl:rgba(59,79,92,.08);--la:rgba(212,120,26,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:"Instrument Serif",serif;font-size:16px;line-height:1.7;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;background:var(--ink);display:flex;align-items:stretch;height:52px;}
+.nav-logo{padding:0 20px;display:flex;align-items:center;border-right:1px solid rgba(255,255,255,.1);}
+.nav-logo-text{font-family:"Fraunces",serif;font-size:.88rem;color:var(--warm);}
+.nav-logo-sub{font-family:"DM Mono",monospace;font-size:.5rem;color:rgba(237,230,216,.3);letter-spacing:.18em;text-transform:uppercase;}
+.nav-tabs{display:flex;overflow-x:auto;flex:1;}
+.nav-tab{padding:0 16px;height:52px;display:flex;align-items:center;gap:6px;border:none;background:transparent;font-family:"DM Mono",monospace;font-size:.65rem;color:rgba(237,230,216,.4);cursor:pointer;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid transparent;transition:.2s;}
+.nav-tab:hover{color:rgba(237,230,216,.75);}
+.nav-tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+.page{display:none;padding-top:52px;min-height:100vh;}
+.page.active{display:block;}
+.hero{background:var(--ink);padding:64px 52px 88px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;bottom:0;left:0;right:0;height:56px;background:var(--paper);clip-path:ellipse(60% 100% at 50% 100%);}
+.hero-eyebrow{font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;}
+.hero-title{font-family:"Fraunces",serif;font-size:clamp(2.2rem,5vw,4rem);color:var(--warm);line-height:1.1;font-weight:900;margin-bottom:12px;}
+.hero-title em{color:var(--rust);font-style:italic;}
+.hero-sub{font-size:1rem;color:rgba(237,230,216,.5);max-width:500px;line-height:1.75;margin-bottom:32px;font-style:italic;}
+.hero-stats{display:flex;flex-wrap:wrap;}
+.hstat{padding:14px 24px;border-right:1px solid rgba(237,230,216,.08);}
+.hstat:first-child{padding-left:0;}
+.hstat-num{font-family:"Fraunces",serif;font-size:1.9rem;color:var(--amber);line-height:1;}
+.hstat-lbl{font-family:"DM Mono",monospace;font-size:.54rem;color:rgba(237,230,216,.3);letter-spacing:.15em;text-transform:uppercase;margin-top:4px;}
+.wrap{max-width:980px;margin:0 auto;padding:44px 28px;}
+.two-col{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 52px);}
+.sidebar{padding:28px 0 28px 28px;border-right:1px solid var(--warm);position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;}
+.main-content{padding:32px 36px;}
+.sb-section{margin-bottom:24px;}
+.sb-label{font-family:"DM Mono",monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dusty);margin-bottom:6px;padding-left:10px;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;transition:.15s;border:none;background:transparent;width:100%;text-align:left;}
+.sb-item:hover{background:var(--warm);}
+.sb-item.active{background:var(--lr);color:var(--rust);}
+.sb-item .sb-num{font-family:"DM Mono",monospace;font-size:.57rem;color:var(--dusty);min-width:20px;}
+.sb-item .sb-text{font-size:.86rem;color:var(--ink);}
+.sb-item.active .sb-text{color:var(--rust);font-weight:600;}
+.sb-item.active .sb-num{color:var(--rust);}
+.ch-section{display:none;}
+.ch-section.active{display:block;}
+.ch-header{margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--warm);}
+.ch-tag{font-family:"DM Mono",monospace;font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);margin-bottom:8px;}
+.ch-title{font-family:"Fraunces",serif;font-size:2rem;color:var(--ink);font-weight:900;line-height:1.2;}
+.ch-subtitle{font-size:.95rem;color:var(--dusty);margin-top:5px;font-style:italic;}
+.block{margin-bottom:28px;}
+.block-title{font-family:"Fraunces",serif;font-size:1.25rem;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.block-title::before{content:"";width:3px;height:1.1em;background:var(--rust);flex-shrink:0;border-radius:2px;}
+.block-body{font-size:.9rem;line-height:1.8;color:#3A2E24;}
+.block-body p{margin-bottom:10px;}
+.block-body strong{color:var(--rust);}
+.block-body ul{margin-left:20px;line-height:2;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0;}
+.card{background:var(--cream);border:1px solid var(--warm);border-radius:8px;padding:14px;}
+.card-head{font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);margin-bottom:5px;}
+.card-body{font-size:.84rem;line-height:1.65;color:#3A2E24;}
+.card.sage{border-left:3px solid var(--sage);}.card.sage .card-head{color:var(--sage);}
+.card.slate{border-left:3px solid var(--slate);}.card.slate .card-head{color:var(--slate);}
+.card.amber{border-left:3px solid var(--amber);}.card.amber .card-head{color:var(--amber);}
+.card.rust{border-left:3px solid var(--rust);}
+.def-list{display:flex;flex-direction:column;border:1px solid var(--warm);border-radius:8px;overflow:hidden;margin:14px 0;}
+.def-item{display:grid;grid-template-columns:170px 1fr;border-bottom:1px solid var(--warm);}
+.def-item:last-child{border-bottom:none;}
+.def-key{background:var(--warm);padding:9px 12px;font-family:"DM Mono",monospace;font-size:.7rem;color:var(--slate);display:flex;align-items:flex-start;padding-top:11px;}
+.def-val{padding:9px 12px;font-size:.85rem;line-height:1.65;color:#3A2E24;}
+.diagram-wrap{background:var(--cream);border:1px solid var(--warm);border-radius:10px;padding:20px;margin:18px 0;overflow-x:auto;}
+.diagram-title{font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dusty);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.diagram-title::before{content:"◈";color:var(--rust);}
+.flow-wrap{display:flex;align-items:center;margin:16px 0;overflow-x:auto;padding-bottom:6px;gap:0;}
+.flow-step{background:var(--cream);border:1px solid var(--warm);border-radius:8px;padding:10px 14px;min-width:100px;text-align:center;flex-shrink:0;}
+.flow-step.act{background:var(--rust);border-color:var(--rust);}
+.flow-step.act .flow-num,.flow-step.act .flow-name{color:#fff;}
+.flow-num{font-family:"DM Mono",monospace;font-size:.54rem;letter-spacing:.12em;color:var(--dusty);margin-bottom:3px;}
+.flow-name{font-family:"Instrument Serif",serif;font-size:.86rem;color:var(--ink);}
+.flow-arrow{font-size:.7rem;color:var(--dusty);flex-shrink:0;padding:0 6px;}
+.collapsible{border:1px solid var(--warm);border-radius:8px;margin:7px 0;overflow:hidden;}
+.collapsible-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;background:var(--cream);user-select:none;}
+.collapsible-head:hover{background:var(--warm);}
+.collapsible-head-text{font-family:"Instrument Serif",serif;font-size:.93rem;color:var(--ink);}
+.collapsible-arrow{color:var(--dusty);font-size:.7rem;transition:.3s;}
+.collapsible.open .collapsible-arrow{transform:rotate(180deg);color:var(--rust);}
+.collapsible-body{display:none;padding:14px;font-size:.87rem;line-height:1.75;color:#3A2E24;border-top:1px solid var(--warm);}
+.collapsible.open .collapsible-body{display:block;}
+.inner-tabs{display:flex;gap:0;border-bottom:2px solid var(--warm);margin-bottom:20px;flex-wrap:wrap;}
+.inner-tab{padding:7px 16px;border:none;background:transparent;font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dusty);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s;}
+.inner-tab:hover{color:var(--ink);}
+.inner-tab.active{color:var(--rust);border-bottom-color:var(--rust);}
+.inner-panel{display:none;}
+.inner-panel.active{display:block;}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px;}
+.home-card{background:var(--cream);border:1px solid var(--warm);border-radius:12px;padding:22px;cursor:pointer;transition:.2s;display:flex;flex-direction:column;gap:10px;}
+.home-card:hover{border-color:var(--rust);box-shadow:0 8px 28px rgba(181,68,26,.1);transform:translateY(-2px);}
+.hc-num{font-family:"Fraunces",serif;font-size:2.4rem;color:var(--warm);line-height:1;-webkit-text-stroke:1.5px var(--rust);}
+.hc-title{font-family:"Fraunces",serif;font-size:1.05rem;color:var(--ink);}
+.hc-desc{font-size:.82rem;color:var(--dusty);line-height:1.6;}
+.hc-count{font-family:"DM Mono",monospace;font-size:.58rem;color:var(--dusty);margin-top:auto;letter-spacing:.07em;}
+.section-label{font-family:"DM Mono",monospace;font-size:.57rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dusty);margin-bottom:5px;}
+.section-head{font-family:"Fraunces",serif;font-size:1.5rem;color:var(--ink);margin-bottom:4px;}
+/* QUIZ */
+.quiz-wrap{background:var(--ink);border-radius:12px;padding:26px;margin:20px 0;}
+.quiz-q{font-family:"Instrument Serif",serif;font-size:1.03rem;color:var(--warm);margin-bottom:16px;line-height:1.6;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:9px 14px;font-size:.87rem;color:rgba(237,230,216,.75);cursor:pointer;transition:.2s;text-align:left;}
+.quiz-opt:hover:not(.locked){border-color:var(--amber);background:rgba(212,120,26,.1);}
+.quiz-opt.correct{border-color:var(--sage);background:rgba(74,103,65,.15);color:#7DC97A;}
+.quiz-opt.wrong{border-color:var(--rust);background:rgba(181,68,26,.12);color:#E07060;}
+.quiz-opt.locked{pointer-events:none;}
+.quiz-exp{margin-top:12px;padding:11px 14px;background:rgba(255,255,255,.05);border-radius:6px;font-size:.83rem;color:rgba(237,230,216,.65);line-height:1.7;display:none;}
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;}
+.quiz-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(237,230,216,.6);font-family:"DM Mono",monospace;font-size:.67rem;padding:7px 16px;border-radius:6px;cursor:pointer;transition:.2s;}
+.quiz-btn:hover{border-color:var(--amber);color:var(--amber);}
+.quiz-btn.primary{background:var(--rust);border-color:var(--rust);color:#fff;}
+.quiz-score{font-family:"DM Mono",monospace;font-size:.67rem;color:rgba(237,230,216,.4);}
+.compare-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.83rem;}
+.compare-table th{background:var(--ink);color:var(--warm);padding:9px 12px;text-align:left;font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.07em;font-weight:normal;}
+.compare-table td{padding:8px 12px;border-bottom:1px solid var(--warm);color:#3A2E24;vertical-align:top;}
+.compare-table tr:nth-child(even) td{background:var(--cream);}
+@media(max-width:768px){
+  .two-col{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .main-content{padding:20px 16px;}
+  .hero{padding:44px 20px 68px;}
+  .def-item{grid-template-columns:1fr;}
+  .def-key{border-bottom:1px solid var(--warm);}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div>
+      <div class="nav-logo-text">RPL Komprehensif</div>
+      <div class="nav-logo-sub">Pressman 8/9e</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('home')">Beranda</button>
+    <button class="nav-tab" onclick="goPage('materi')">Materi</button>
+    <button class="nav-tab" onclick="goPage('uml')">UML & Diagram</button>
+    <button class="nav-tab" onclick="goPage('quiz')">Kuis</button>
+    <button class="nav-tab" onclick="goPage('cheatsheet')">Cheat Sheet</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-eyebrow">Rekayasa Perangkat Lunak · Pressman 8/9e · UTS</div>
+    <h1 class="hero-title">Materi RPL<br><em>Lengkap & Interaktif</em></h1>
+    <p class="hero-sub">Dari Nature of Software sampai Architectural Design. Semua dari slide kuliah.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-num">7</div><div class="hstat-lbl">Bab</div></div>
+      <div class="hstat"><div class="hstat-num">9</div><div class="hstat-lbl">Diagram UML</div></div>
+      <div class="hstat"><div class="hstat-num">12</div><div class="hstat-lbl">Soal Kuis</div></div>
+      <div class="hstat"><div class="hstat-num">50+</div><div class="hstat-lbl">Topik</div></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="section-label">Pilih Bab</div>
+    <div class="section-head">Mulai dari mana?</div>
+    <div class="home-grid">
+      <div class="home-card" onclick="goMateri('ch1')">
+        <div class="hc-num">01</div>
+        <div class="hc-title">Nature of Software</div>
+        <div class="hc-desc">Definisi, 3 karakteristik, wear vs deterioration, 7 tipe, legacy, cloud, product line.</div>
+        <div class="hc-count">Ch 1 · 8 topik</div>
+      </div>
+      <div class="home-card" onclick="goMateri('ch2a')">
+        <div class="hc-num">02</div>
+        <div class="hc-title">Software Engineering & Process</div>
+        <div class="hc-desc">IEEE def, layered tech, Hooker 7 prinsip, 5 framework activities, umbrella, Waterfall, V-Model, Spiral, Incremental, PSP, TSP, UP.</div>
+        <div class="hc-count">Ch 2 · 15 topik</div>
+      </div>
+      <div class="home-card" onclick="goMateri('ch3a')">
+        <div class="hc-num">03</div>
+        <div class="hc-title">Agile Development</div>
+        <div class="hc-desc">Agile Manifesto 4 values 12 principles, XP, Scrum, ASD, DSDM, Crystal, FDD, Agile Modeling.</div>
+        <div class="hc-count">Ch 3 · 10 topik</div>
+      </div>
+      <div class="home-card" onclick="goMateri('ch4a')">
+        <div class="hc-num">04</div>
+        <div class="hc-title">Understanding Requirements</div>
+        <div class="hc-desc">RE tasks (Inception→Validation), QFD, use cases, analysis model 4 elemen, validating requirements.</div>
+        <div class="hc-count">Ch 4 · 8 topik</div>
+      </div>
+      <div class="home-card" onclick="goMateri('ch5a')">
+        <div class="hc-num">05</div>
+        <div class="hc-title">Requirements Modeling</div>
+        <div class="hc-desc">5 prinsip, scenario-based, class-based (grammatical parse, 7 manifestasi, 6 seleksi, CRC), behavioral & functional modeling.</div>
+        <div class="hc-count">Ch 5 · 10 topik</div>
+      </div>
+      <div class="home-card" onclick="goPage('uml')">
+        <div class="hc-num">06</div>
+        <div class="hc-title">UML — 9 Tipe Diagram</div>
+        <div class="hc-desc">Use Case, Class, Sequence, Activity, State, Collaboration, Component, Deployment, Object — dengan contoh SVG interaktif.</div>
+        <div class="hc-count">Ch 6 · 9 diagram</div>
+      </div>
+      <div class="home-card" onclick="goMateri('ch7a')">
+        <div class="hc-num">07</div>
+        <div class="hc-title">Architectural Design</div>
+        <div class="hc-desc">5 architectural styles, archetypes, 5 considerations, tradeoff analysis 6 langkah, 3 complexity types.</div>
+        <div class="hc-count">Ch 7 · 8 topik</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MATERI -->
+<div class="page" id="page-materi">
+  <div class="two-col">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Ch 1 · Software</div>
+        <button class="sb-item active" onclick="showCh('ch1',this)"><span class="sb-num">1.1</span><span class="sb-text">Nature of Software</span></button>
+        <button class="sb-item" onclick="showCh('ch1b',this)"><span class="sb-num">1.2</span><span class="sb-text">7 Tipe Software</span></button>
+        <button class="sb-item" onclick="showCh('ch1c',this)"><span class="sb-num">1.3</span><span class="sb-text">Legacy, Cloud, Product Line</span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Ch 2 · Process</div>
+        <button class="sb-item" onclick="showCh('ch2a',this)"><span class="sb-num">2.1</span><span class="sb-text">SE & Layered Tech</span></button>
+        <button class="sb-item" onclick="showCh('ch2b',this)"><span class="sb-num">2.2</span><span class="sb-text">Process Framework</span></button>
+        <button class="sb-item" onclick="showCh('ch2c',this)"><span class="sb-num">2.3</span><span class="sb-text">Prescriptive Models</span></button>
+        <button class="sb-item" onclick="showCh('ch2d',this)"><span class="sb-num">2.4</span><span class="sb-text">Evolutionary Models</span></button>
+        <button class="sb-item" onclick="showCh('ch2e',this)"><span class="sb-num">2.5</span><span class="sb-text">Specialized Models</span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Ch 3 · Agile</div>
+        <button class="sb-item" onclick="showCh('ch3a',this)"><span class="sb-num">3.1</span><span class="sb-text">Agile Manifesto</span></button>
+        <button class="sb-item" onclick="showCh('ch3b',this)"><span class="sb-num">3.2</span><span class="sb-text">Extreme Programming</span></button>
+        <button class="sb-item" onclick="showCh('ch3c',this)"><span class="sb-num">3.3</span><span class="sb-text">Scrum</span></button>
+        <button class="sb-item" onclick="showCh('ch3d',this)"><span class="sb-num">3.4</span><span class="sb-text">ASD, DSDM, Crystal, FDD</span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Ch 4 · Requirements</div>
+        <button class="sb-item" onclick="showCh('ch4a',this)"><span class="sb-num">4.1</span><span class="sb-text">Requirements Engineering</span></button>
+        <button class="sb-item" onclick="showCh('ch4b',this)"><span class="sb-num">4.2</span><span class="sb-text">Elicitation & Use Cases</span></button>
+        <button class="sb-item" onclick="showCh('ch4c',this)"><span class="sb-num">4.3</span><span class="sb-text">Validating Requirements</span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Ch 5 · Modeling</div>
+        <button class="sb-item" onclick="showCh('ch5a',this)"><span class="sb-num">5.1</span><span class="sb-text">Requirements Analysis</span></button>
+        <button class="sb-item" onclick="showCh('ch5b',this)"><span class="sb-num">5.2</span><span class="sb-text">Scenario-Based</span></button>
+        <button class="sb-item" onclick="showCh('ch5c',this)"><span class="sb-num">5.3</span><span class="sb-text">Class-Based</span></button>
+        <button class="sb-item" onclick="showCh('ch5d',this)"><span class="sb-num">5.4</span><span class="sb-text">Behavioral Modeling</span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Ch 7 · Architecture</div>
+        <button class="sb-item" onclick="showCh('ch7a',this)"><span class="sb-num">7.1</span><span class="sb-text">Why Architecture?</span></button>
+        <button class="sb-item" onclick="showCh('ch7b',this)"><span class="sb-num">7.2</span><span class="sb-text">Architectural Styles</span></button>
+        <button class="sb-item" onclick="showCh('ch7c',this)"><span class="sb-num">7.3</span><span class="sb-text">Design & Patterns</span></button>
+        <button class="sb-item" onclick="showCh('ch7d',this)"><span class="sb-num">7.4</span><span class="sb-text">Tradeoff & Complexity</span></button>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+<!-- CH 1.1 -->
+<div class="ch-section active" id="ch1">
+  <div class="ch-header"><div class="ch-tag">Chapter 1</div><div class="ch-title">Nature of Software</div><div class="ch-subtitle">Definisi, karakteristik, dan mengapa software berbeda dari hardware</div></div>
+  <div class="block"><div class="block-title">Definisi Software (Pressman)</div>
+  <div class="block-body"><p>Software adalah: <strong>(1) Instructions</strong> (program) yang ketika dieksekusi menyediakan fitur, fungsi, dan performa; <strong>(2) Data structures</strong> yang memungkinkan program memanipulasi informasi; <strong>(3) Documentation</strong> yang mendeskripsikan operasi dan penggunaan.</p></div></div>
+  <div class="cards">
+    <div class="card rust"><div class="card-head">Karakteristik 1</div><div class="card-body"><strong>Direkayasa, bukan diproduksi</strong> — dibuat oleh engineer, bukan difabrikasi di pabrik seperti hardware.</div></div>
+    <div class="card rust"><div class="card-head">Karakteristik 2</div><div class="card-body"><strong>Tidak wear out</strong> — hardware aus fisik. Software <em>deteriorate</em> karena perubahan lingkungan/requirements.</div></div>
+    <div class="card rust"><div class="card-head">Karakteristik 3</div><div class="card-body"><strong>Banyak custom-built</strong> — Industri bergerak ke component-based tapi sebagian besar masih custom.</div></div>
+  </div>
+  <div class="block"><div class="block-title">Wear vs Deterioration</div>
+  <div class="block-body">
+    <p>Hardware: kurva "bathtub" — failure rate tinggi awal (infant mortality), stabil, lalu meningkat karena <strong>wear out</strong> fisik.</p>
+    <p>Software: Ideal = failure rate rendah. Realita = saat ada <strong>perubahan</strong> (patch, fitur baru), failure rate melonjak lalu turun, tapi <em>tidak pernah serendah sebelumnya</em>. Ini <strong>deterioration</strong>.</p>
+    <p>Penyebab: (1) lingkungan berubah (OS baru, regulasi), (2) requirements bisnis berubah, (3) bug tersembunyi muncul setelah modifikasi.</p>
+  </div></div>
+</div>
+
+<!-- CH 1.2 -->
+<div class="ch-section" id="ch1b">
+  <div class="ch-header"><div class="ch-tag">Chapter 1.2</div><div class="ch-title">7 Tipe Software</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">System software</div><div class="def-val">Melayani program lain. Contoh: OS, compiler, network drivers. Heavy interaction dengan hardware.</div></div>
+    <div class="def-item"><div class="def-key">Application software</div><div class="def-val">Standalone untuk kebutuhan bisnis. Memproses data bisnis/teknis. Contoh: payroll, ERP, inventory.</div></div>
+    <div class="def-item"><div class="def-key">Engineering/Scientific</div><div class="def-val">Memproses angka besar. Astronomi, vulkanologi, simulasi, CAD/CAM. Bergerak ke real-time processing.</div></div>
+    <div class="def-item"><div class="def-key">Embedded software</div><div class="def-val">Di dalam produk, mengontrolnya. Contoh: microwave, mesin cuci, firmware kamera. Fungsi terbatas spesifik.</div></div>
+    <div class="def-item"><div class="def-key">Product-line software</div><div class="def-val">Fitur untuk pasar tertentu. Berbagi common assets: requirements, architecture, reusable components.</div></div>
+    <div class="def-item"><div class="def-key">Web/Mobile apps</div><div class="def-val">WebApps: static HTML → interactive computing. Mobile: memanfaatkan hardware device (GPS, kamera, sensor).</div></div>
+    <div class="def-item"><div class="def-key">AI software</div><div class="def-val">Algoritma non-numeric untuk masalah sulit. Chess, neural networks, NLP, robotics.</div></div>
+  </div>
+</div>
+
+<!-- CH 1.3 -->
+<div class="ch-section" id="ch1c">
+  <div class="ch-header"><div class="ch-tag">Chapter 1.3</div><div class="ch-title">Legacy, Cloud & Product Line</div></div>
+  <div class="block"><div class="block-title">Legacy Software</div>
+  <div class="block-body"><p>Software lama yang masih dipakai tapi harus berubah. Harus berubah karena: (1) adaptasi untuk teknologi baru, (2) enhance untuk requirements baru, (3) extend agar interoperable, (4) re-architect untuk network environment.</p></div></div>
+  <div class="block"><div class="block-title">Cloud Computing</div>
+  <div class="block-body"><p>Distributed data storage dan processing resources ke networked devices.</p></div>
+  <div class="def-list"><div class="def-item"><div class="def-key">Frontend services</div><div class="def-val">Client devices dan application software untuk mengakses cloud</div></div><div class="def-item"><div class="def-key">Backend services</div><div class="def-val">Servers, data storage, dan server-resident applications</div></div></div></div>
+  <div class="block"><div class="block-title">Product Line Software</div>
+  <div class="block-body"><p>Sekumpulan software-intensive systems yang berbagi <strong>common set of features</strong> untuk pasar tertentu. Dikembangkan menggunakan arsitektur yang sama dan core reusable components.</p></div></div>
+</div>
+
+<!-- CH 2.1 -->
+<div class="ch-section" id="ch2a">
+  <div class="ch-header"><div class="ch-tag">Chapter 2.1</div><div class="ch-title">Software Engineering</div><div class="ch-subtitle">Definisi IEEE dan Layered Technology</div></div>
+  <div class="block"><div class="block-title">Definisi IEEE</div>
+  <div class="block-body"><p><strong>Software Engineering</strong>: (1) The application of a <strong>systematic, disciplined, quantifiable</strong> approach to development, operation, and maintenance of software. (2) The study of approaches as in (1).</p></div></div>
+  <div class="block"><div class="block-title">Layered Technology</div>
+  <div class="block-body"><p>SE adalah layered technology — setiap layer bergantung pada layer di bawahnya:</p></div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Quality Focus</div><div class="def-val">Fondasi dari semua SE. Komitmen terhadap kualitas. TQM dan Lean mempengaruhi SE.</div></div>
+    <div class="def-item"><div class="def-key">Process</div><div class="def-val">Glue yang menyatukan layers. Framework untuk activities, actions, tasks, work products, QA checkpoints.</div></div>
+    <div class="def-item"><div class="def-key">Methods</div><div class="def-val">Technical "how-to's": communication, requirements analysis, design modeling, construction, testing, support.</div></div>
+    <div class="def-item"><div class="def-key">Tools</div><div class="def-val">Semi/fully automated support untuk process dan methods. CASE tools.</div></div>
+  </div>
+  <div class="block"><div class="block-title">Hooker's 7 Prinsip SE</div></div>
+  <div class="cards">
+    <div class="card sage"><div class="card-head">1. The Reason It Exists</div><div class="card-body">Software ada untuk memberikan nilai ke users. Semua keputusan dievaluasi berdasarkan ini.</div></div>
+    <div class="card sage"><div class="card-head">2. KISS</div><div class="card-body">Keep It Simple, Stupid! Design simple is better. Simplicity mengurangi bugs dan mempermudah maintenance.</div></div>
+    <div class="card sage"><div class="card-head">3. Maintain the Vision</div><div class="card-body">Visi yang jelas sangat penting untuk keberhasilan proyek.</div></div>
+    <div class="card sage"><div class="card-head">4. What You Produce Others Consume</div><div class="card-body">Spec, desain, kode yang kamu buat akan digunakan orang lain.</div></div>
+    <div class="card sage"><div class="card-head">5. Be Open to the Future</div><div class="card-body">Software harus dapat berkembang. Requirements berubah, teknologi berubah.</div></div>
+    <div class="card sage"><div class="card-head">6. Plan Ahead for Reuse</div><div class="card-body">Reuse menghemat waktu dan effort. Plan upfront untuk reusability.</div></div>
+    <div class="card sage"><div class="card-head">7. Think!</div><div class="card-body">Clear thinking sebelum action menghasilkan output berkualitas lebih baik.</div></div>
+  </div>
+</div>
+
+<!-- CH 2.2 -->
+<div class="ch-section" id="ch2b">
+  <div class="ch-header"><div class="ch-tag">Chapter 2.2</div><div class="ch-title">Process Framework</div><div class="ch-subtitle">5 Framework Activities, Umbrella Activities, 4 Process Flows</div></div>
+  <div class="block"><div class="block-title">5 Framework Activities</div></div>
+  <div class="flow-wrap">
+    <div class="flow-step act"><div class="flow-num">01</div><div class="flow-name">Communication</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">02</div><div class="flow-name">Planning</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">03</div><div class="flow-name">Modeling</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">04</div><div class="flow-name">Construction</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">05</div><div class="flow-name">Deployment</div></div>
+  </div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Communication</div><div class="def-val">Project initiation + requirements gathering bersama stakeholder.</div></div>
+    <div class="def-item"><div class="def-key">Planning</div><div class="def-val">Estimating, scheduling, project tracking. Buat project plan: estimasi cost, jadwal, identifikasi risiko.</div></div>
+    <div class="def-item"><div class="def-key">Modeling</div><div class="def-val">Analysis + design. Buat model untuk memperjelas requirements dan software design.</div></div>
+    <div class="def-item"><div class="def-key">Construction</div><div class="def-val">Code generation + testing. Actual coding dan berbagai level testing.</div></div>
+    <div class="def-item"><div class="def-key">Deployment</div><div class="def-val">Delivery + support + feedback. Software didelivery ke customer, support dan feedback dikumpulkan.</div></div>
+  </div>
+  <div class="block" style="margin-top:24px;"><div class="block-title">Umbrella Activities</div>
+  <div class="block-body"><p>Diterapkan <strong>sepanjang</strong> proses (bukan hanya satu fase):</p></div></div>
+  <div class="cards">
+    <div class="card slate"><div class="card-head">Project tracking & control</div><div class="card-body">Monitor progress, ambil tindakan korektif.</div></div>
+    <div class="card slate"><div class="card-head">Risk management</div><div class="card-body">Identifikasi, analisis, dan mitigasi risiko.</div></div>
+    <div class="card slate"><div class="card-head">Quality assurance</div><div class="card-body">Pastikan software memenuhi standar kualitas.</div></div>
+    <div class="card slate"><div class="card-head">Technical reviews</div><div class="card-body">Review work products untuk menemukan errors.</div></div>
+    <div class="card slate"><div class="card-head">Configuration management</div><div class="card-body">Kelola perubahan pada software artifacts.</div></div>
+    <div class="card slate"><div class="card-head">Reusability management</div><div class="card-body">Definisikan kriteria reuse dan mekanismenya.</div></div>
+  </div>
+  <div class="block" style="margin-top:24px;"><div class="block-title">4 Tipe Process Flow</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Linear</div><div class="def-val">5 aktivitas dieksekusi berurutan: Communication → Planning → Modeling → Construction → Deployment.</div></div>
+    <div class="def-item"><div class="def-key">Iterative</div><div class="def-val">Satu atau lebih aktivitas diulang sebelum lanjut. Misal: modeling diulang beberapa kali sebelum construction.</div></div>
+    <div class="def-item"><div class="def-key">Evolutionary</div><div class="def-val">Aktivitas dieksekusi sirkular. Setiap putaran menghasilkan versi software lebih lengkap. Digunakan Spiral.</div></div>
+    <div class="def-item"><div class="def-key">Parallel</div><div class="def-val">Satu atau lebih aktivitas berjalan bersamaan dengan aktivitas lain.</div></div>
+  </div>
+  <div class="block" style="margin-top:24px;"><div class="block-title">Process Patterns</div>
+  <div class="block-body"><p>Mendeskripsikan problem terkait proses SE, environment problem, dan solusi yang terbukti. 3 tipe: <strong>Stage Pattern</strong> (satu framework activity, banyak task patterns), <strong>Task Pattern</strong> (satu SE action atau work task), <strong>Phase Pattern</strong> (urutan framework activities).</p></div></div>
+</div>
+
+<!-- CH 2.3 -->
+<div class="ch-section" id="ch2c">
+  <div class="ch-header"><div class="ch-tag">Chapter 2.3</div><div class="ch-title">Prescriptive Process Models</div></div>
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="showPanel('wf-panel',this)">Waterfall</button>
+    <button class="inner-tab" onclick="showPanel('vm-panel',this)">V-Model</button>
+    <button class="inner-tab" onclick="showPanel('inc-panel',this)">Incremental</button>
+  </div>
+  <div class="inner-panel active" id="wf-panel">
+    <div class="block"><div class="block-title">Waterfall Model</div>
+    <div class="block-body"><p>Model paling tua. Pendekatan <strong>sequential dan sistematis</strong>. Disebut "classic life cycle". Digunakan ketika requirements sudah well-defined dan stable.</p></div></div>
+    <div class="flow-wrap">
+      <div class="flow-step act"><div class="flow-num">1</div><div class="flow-name">Communication</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-name">Planning</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-name">Modeling</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-name">Construction</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">5</div><div class="flow-name">Deployment</div></div>
+    </div>
+    <div class="block"><div class="block-title">4 Masalah Waterfall</div>
+    <div class="block-body">
+      <p>1. <strong>Jarang linear</strong> — iterasi selalu diperlukan tapi tidak didefinisikan dengan jelas.</p>
+      <p>2. <strong>Sulit menyatakan semua requirements di awal</strong> — customer kesulitan, developer tidak yakin.</p>
+      <p>3. <strong>Blocking states</strong> — anggota tim menunggu karena fase sebelumnya belum selesai → idle time.</p>
+      <p>4. <strong>Working version terlambat</strong> — software baru tersedia sangat terlambat dalam timeline proyek.</p>
+    </div></div>
+  </div>
+  <div class="inner-panel" id="vm-panel">
+    <div class="block"><div class="block-title">V-Model</div>
+    <div class="block-body"><p>Variasi Waterfall yang menggambarkan <strong>hubungan antara setiap fase development dengan fase testing yang sesuai</strong>. Tim bergerak ke bawah sisi kiri V (development), lalu ke atas sisi kanan (testing/validation). Cocok untuk sistem safety-critical.</p></div></div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">V-Model: Development ↔ Testing Correspondence</div>
+      <svg viewBox="0 0 580 280" width="100%" style="max-width:580px">
+        <text x="20" y="32" fill="#B5441A" font-family="DM Mono,monospace" font-size="10">Requirements Spec</text>
+        <line x1="160" y1="28" x2="390" y2="28" stroke="#EDE6D8" stroke-width="1" stroke-dasharray="4"/>
+        <text x="395" y="32" fill="#4A6741" font-family="DM Mono,monospace" font-size="10">Acceptance Test</text>
+        <text x="40" y="88" fill="#B5441A" font-family="DM Mono,monospace" font-size="10">System Design</text>
+        <line x1="155" y1="84" x2="380" y2="84" stroke="#EDE6D8" stroke-width="1" stroke-dasharray="4"/>
+        <text x="385" y="88" fill="#4A6741" font-family="DM Mono,monospace" font-size="10">System Test</text>
+        <text x="55" y="145" fill="#B5441A" font-family="DM Mono,monospace" font-size="10">Architecture Design</text>
+        <line x1="195" y1="140" x2="355" y2="140" stroke="#EDE6D8" stroke-width="1" stroke-dasharray="4"/>
+        <text x="358" y="145" fill="#4A6741" font-family="DM Mono,monospace" font-size="10">Integration Test</text>
+        <text x="70" y="205" fill="#B5441A" font-family="DM Mono,monospace" font-size="10">Module Design</text>
+        <line x1="175" y1="200" x2="340" y2="200" stroke="#EDE6D8" stroke-width="1" stroke-dasharray="4"/>
+        <text x="345" y="205" fill="#4A6741" font-family="DM Mono,monospace" font-size="10">Unit Test</text>
+        <text x="220" y="260" fill="#3B4F5C" font-family="DM Mono,monospace" font-size="10" text-anchor="middle">Coding</text>
+        <polyline points="155,28 215,98 225,250 295,250 380,200" fill="none" stroke="#B5441A" stroke-width="2"/>
+        <polyline points="380,28 380,84" fill="none" stroke="#4A6741" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="inner-panel" id="inc-panel">
+    <div class="block"><div class="block-title">Incremental Model</div>
+    <div class="block-body"><p>Menggabungkan elemen linear dan parallel. Setiap sequence menghasilkan <strong>deliverable increment</strong> software yang bisa digunakan. Increment pertama = <strong>core product</strong>. Iterasi berikutnya menambah fitur berdasarkan feedback. Digunakan ketika scope terlalu besar untuk linear process, atau ada kebutuhan mendesak fungsi terbatas.</p></div></div>
+  </div>
+</div>
+
+<!-- CH 2.4 -->
+<div class="ch-section" id="ch2d">
+  <div class="ch-header"><div class="ch-tag">Chapter 2.4</div><div class="ch-title">Evolutionary Models</div></div>
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="showPanel('pt-panel',this)">Prototyping</button>
+    <button class="inner-tab" onclick="showPanel('sp-panel',this)">Spiral</button>
+    <button class="inner-tab" onclick="showPanel('cc-panel',this)">Concurrent</button>
+  </div>
+  <div class="inner-panel active" id="pt-panel">
+    <div class="block"><div class="block-title">Prototyping</div>
+    <div class="block-body">
+      <p><strong>Kapan:</strong> Customer mendefinisikan set general objectives tapi tidak mengidentifikasi detailed requirements. Atau developer tidak yakin dengan efisiensi algoritma / bentuk HCI yang akan digunakan.</p>
+      <p><strong>Kelemahan:</strong> Engineer membuat kompromi implementasi untuk membuat prototype cepat. Kompromi ini bisa "permanen" karena customer sudah terbiasa dan tidak mau berubah.</p>
+    </div></div>
+    <div class="flow-wrap">
+      <div class="flow-step act"><div class="flow-num">1</div><div class="flow-name">Communication</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-name">Quick Plan</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-name">Quick Design</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-name">Build Prototype</div></div><div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">5</div><div class="flow-name">Evaluate &amp; Iterate</div></div>
+    </div>
+  </div>
+  <div class="inner-panel" id="sp-panel">
+    <div class="block"><div class="block-title">Spiral Model (Boehm)</div>
+    <div class="block-body">
+      <p>Menggabungkan iterative nature of prototyping dengan controlled aspects of waterfall. <strong>Risk-driven process model generator</strong>.</p>
+      <p><strong>2 Fitur khas:</strong> (1) <strong>Cyclic approach</strong> — secara inkremental meningkatkan degree of definition dan implementation sambil mengurangi degree of risk. (2) <strong>Anchor point milestones</strong> — memastikan komitmen stakeholder terhadap solusi yang feasible dan mutually satisfactory.</p>
+      <p>Setiap iterasi dimulai dengan <strong>Risk Analysis</strong>. Prototyping digunakan untuk mengurangi risiko. Cocok untuk sistem besar yang berkembang seiring proses.</p>
+    </div></div>
+  </div>
+  <div class="inner-panel" id="cc-panel">
+    <div class="block"><div class="block-title">Concurrent Development Model</div>
+    <div class="block-body"><p>Mendefinisikan <strong>process network</strong> di mana setiap aktivitas bisa ada dalam berbagai state bersamaan. Events men-trigger transisi antar state (inactive → under development → awaiting changes → under revision → baselined → done). Applicable untuk semua tipe software development.</p></div></div>
+  </div>
+</div>
+
+<!-- CH 2.5 -->
+<div class="ch-section" id="ch2e">
+  <div class="ch-header"><div class="ch-tag">Chapter 2.5</div><div class="ch-title">Specialized Models</div><div class="ch-subtitle">CBD, Formal Methods, AOSD, UP, PSP, TSP</div></div>
+  <div class="cards">
+    <div class="card slate"><div class="card-head">Component-Based (CBD)</div><div class="card-body">Digunakan ketika reuse adalah development objective. Mengurangi time dan cost dengan komponen proven.</div></div>
+    <div class="card slate"><div class="card-head">Formal Methods</div><div class="card-body">Mathematical specification of requirements. Mudah menemukan ambiguity, incompleteness, inconsistency. Untuk sistem kritis.</div></div>
+    <div class="card slate"><div class="card-head">AOSD</div><div class="card-body">Aspect-Oriented Software Development. Mendefinisikan cross-cutting concerns (logging, security, transaction) sebagai aspects.</div></div>
+    <div class="card amber"><div class="card-head">Unified Process (UP)</div><div class="card-body"><strong>Use-case driven, architecture-centric, iterative & incremental</strong>. Closely aligned dengan UML. Phases: Inception → Elaboration → Construction → Transition.</div></div>
+    <div class="card amber"><div class="card-head">PSP (Personal)</div><div class="card-body">Proses untuk software engineer individual. Activities: Planning → High-level design → Design review → Development → Postmortem.</div></div>
+    <div class="card amber"><div class="card-head">TSP (Team)</div><div class="card-body">Membangun self-directed teams yang plan dan track own work. Ideal: 3–20 engineers.</div></div>
+  </div>
+</div>
+
+<!-- CH 3.1 -->
+<div class="ch-section" id="ch3a">
+  <div class="ch-header"><div class="ch-tag">Chapter 3.1</div><div class="ch-title">Agile Manifesto & 12 Prinsip</div></div>
+  <div class="block"><div class="block-title">4 Core Agile Values</div>
+  <div class="block-body"><p>Dideklarasikan Februari 2001 oleh 17 software developers. <em>"While there is value in items on the right, we value items on the LEFT more."</em></p></div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Individuals &amp; interactions</div><div class="def-val">…OVER processes and tools</div></div>
+    <div class="def-item"><div class="def-key">Working software</div><div class="def-val">…OVER comprehensive documentation</div></div>
+    <div class="def-item"><div class="def-key">Customer collaboration</div><div class="def-val">…OVER contract negotiation</div></div>
+    <div class="def-item"><div class="def-key">Responding to change</div><div class="def-val">…OVER following a plan</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">12 Agility Principles</div></div>
+  <div class="cards">
+    <div class="card rust"><div class="card-head">1</div><div class="card-body">Highest priority: satisfy customer through early and continuous delivery of valuable software.</div></div>
+    <div class="card rust"><div class="card-head">2</div><div class="card-body">Welcome changing requirements, even late in development. Agile harnesses change for competitive advantage.</div></div>
+    <div class="card rust"><div class="card-head">3</div><div class="card-body">Deliver working software frequently — preference to shorter timescale (weeks, not months).</div></div>
+    <div class="card rust"><div class="card-head">4</div><div class="card-body">Business people and developers work together DAILY throughout the project.</div></div>
+    <div class="card rust"><div class="card-head">5</div><div class="card-body">Build around motivated individuals. Give them environment and support, trust them.</div></div>
+    <div class="card rust"><div class="card-head">6</div><div class="card-body">Most efficient info method: face-to-face conversation.</div></div>
+    <div class="card rust"><div class="card-head">7</div><div class="card-body">Working software = primary measure of progress.</div></div>
+    <div class="card rust"><div class="card-head">8</div><div class="card-body">Sustainable development at constant pace indefinitely.</div></div>
+    <div class="card rust"><div class="card-head">9</div><div class="card-body">Continuous attention to technical excellence and good design.</div></div>
+    <div class="card rust"><div class="card-head">10</div><div class="card-body">Simplicity — art of maximizing the amount of work NOT done — is essential.</div></div>
+    <div class="card rust"><div class="card-head">11</div><div class="card-body">Best architectures and designs emerge from self-organizing teams.</div></div>
+    <div class="card rust"><div class="card-head">12</div><div class="card-body">At regular intervals, team reflects and adjusts behavior.</div></div>
+  </div>
+</div>
+
+<!-- CH 3.2 -->
+<div class="ch-section" id="ch3b">
+  <div class="ch-header"><div class="ch-tag">Chapter 3.2</div><div class="ch-title">Extreme Programming (XP)</div><div class="ch-subtitle">Most widely used agile process — Kent Beck</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">XP Planning</div><div class="def-val"><strong>User stories</strong> mendeskripsikan fitur yang dibutuhkan. Customer beri nilai (prioritas). Tim beri cost (development weeks). Jika &gt;3 minggu, pecah story. <strong>Project velocity</strong> dari release pertama digunakan untuk perkiraan jadwal release berikutnya.</div></div>
+    <div class="def-item"><div class="def-key">XP Design</div><div class="def-val">Prinsip <strong>KIS</strong> (Keep It Simple). Gunakan <strong>CRC cards</strong> (Class-Responsibility-Collaborator) — satu-satunya design artifact di XP. Untuk design sulit: buat <strong>spike solutions</strong> (design prototype dievaluasi). Dorong <strong>refactoring</strong> — iterative refinement internal tanpa ubah external behavior.</div></div>
+    <div class="def-item"><div class="def-key">XP Coding</div><div class="def-val">Buat <strong>unit test SEBELUM coding</strong>. Dorong <strong>pair programming</strong> — dua orang satu workstation. Memberi real-time problem solving dan real-time quality assurance.</div></div>
+    <div class="def-item"><div class="def-key">XP Testing</div><div class="def-val">Unit tests dieksekusi <strong>harian</strong> dan idealnya otomatis. <strong>Regression tests</strong> untuk komponen saat ini dan sebelumnya. <strong>Acceptance tests</strong> didefinisikan DAN dieksekusi oleh customer.</div></div>
+  </div>
+</div>
+
+<!-- CH 3.3 -->
+<div class="ch-section" id="ch3c">
+  <div class="ch-header"><div class="ch-tag">Chapter 3.3</div><div class="ch-title">Scrum</div><div class="ch-subtitle">Schwaber & Beedle — asal kata dari rugby</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Sprint</div><div class="def-val">Work units dari backlog yang terurut. Short-term tapi stable. Perubahan tidak diintroduksi dalam sprint, hanya dalam backlog.</div></div>
+    <div class="def-item"><div class="def-key">Daily Standup</div><div class="def-val">Meeting sangat singkat (15 menit). 3 pertanyaan: (1) Apa yang kamu lakukan sejak meeting terakhir? (2) Apa obstacles? (3) Apa rencana sampai meeting berikutnya?</div></div>
+    <div class="def-item"><div class="def-key">Product Backlog</div><div class="def-val">Daftar terurut semua fitur, requirements, enhancements, dan fixes. Dikelola Product Owner.</div></div>
+    <div class="def-item"><div class="def-key">Demos</div><div class="def-val">Didelivery ke customer dalam time-box. Customer mengevaluasi dan memberi feedback.</div></div>
+  </div>
+</div>
+
+<!-- CH 3.4 -->
+<div class="ch-section" id="ch3d">
+  <div class="ch-header"><div class="ch-tag">Chapter 3.4</div><div class="ch-title">ASD, DSDM, Crystal, FDD, Agile Modeling</div></div>
+  <div class="collapsible" onclick="toggleC(this)"><div class="collapsible-head"><span class="collapsible-head-text">ASD — Adaptive Software Development (Highsmith)</span><span class="collapsible-arrow">▼</span></div><div class="collapsible-body"><p>Berfokus pada human collaboration dan team self-organization. 3 Phases: <strong>Speculation</strong> (adaptive cycle planning), <strong>Collaboration</strong> (multiply talent, 1+1&gt;2), <strong>Learning</strong> (focus groups, technical reviews, postmortems). Mission-driven planning, time-boxing, explicit risk consideration.</p></div></div>
+  <div class="collapsible" onclick="toggleC(this)"><div class="collapsible-head"><span class="collapsible-head-text">DSDM — Dynamic Systems Development Method</span><span class="collapsible-arrow">▼</span></div><div class="collapsible-body"><p>Framework untuk systems yang meet tight time constraints melalui incremental prototyping. 9 prinsip: active user involvement, empowered teams, frequent delivery, fitness for business purpose, iterative &amp; incremental, reversible changes, baselined requirements, integrated testing, stakeholder collaboration.</p></div></div>
+  <div class="collapsible" onclick="toggleC(this)"><div class="collapsible-head"><span class="collapsible-head-text">Crystal — Cockburn & Highsmith</span><span class="collapsible-arrow">▼</span></div><div class="collapsible-body"><p><strong>Family of process models</strong> (bukan satu model) yang memungkinkan "maneuverability" berdasarkan karakteristik masalah. Menekankan face-to-face communication dan reflection workshops.</p></div></div>
+  <div class="collapsible" onclick="toggleC(this)"><div class="collapsible-head"><span class="collapsible-head-text">FDD — Feature Driven Development (Peter Coad)</span><span class="collapsible-arrow">▼</span></div><div class="collapsible-body"><p>OO process model. Feature = "client-valued function that can be implemented in two weeks or less". Template: &lt;action&gt; the &lt;result&gt; &lt;by|for|of|to&gt; a(n) &lt;object&gt;. Contoh: "Add the product to shopping cart".</p></div></div>
+  <div class="collapsible" onclick="toggleC(this)"><div class="collapsible-head"><span class="collapsible-head-text">Agile Modeling — Scott Ambler</span><span class="collapsible-arrow">▼</span></div><div class="collapsible-body"><p>Prinsip: Model with a purpose, Use multiple models, <strong>Travel light</strong> (keep only models that remain useful), Content &gt; representation, Know your models and tools, Adapt locally.</p></div></div>
+</div>
+
+<!-- CH 4.1 -->
+<div class="ch-section" id="ch4a">
+  <div class="ch-header"><div class="ch-tag">Chapter 4.1</div><div class="ch-title">Requirements Engineering</div></div>
+  <div class="flow-wrap">
+    <div class="flow-step act"><div class="flow-num">1</div><div class="flow-name">Inception</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-name">Elicitation</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-name">Elaboration</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-name">Negotiation</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-name">Specification</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-name">Validation</div></div>
+  </div>
+  <div class="def-list" style="margin-top:14px;">
+    <div class="def-item"><div class="def-key">Inception</div><div class="def-val">Tanya pertanyaan dasar: siapa di balik request ini? Siapa yang akan menggunakan solusi? Manfaat ekonominya? Identify stakeholders, recognize multiple points of view.</div></div>
+    <div class="def-item"><div class="def-key">Elicitation</div><div class="def-val">Elicit requirements dari semua stakeholders. FAST (Facilitated Application Specification Technique): meetings/workshops, facilitator, worksheets. Goals: identify problem, propose elements of solution, negotiate approaches, specify preliminary requirements.</div></div>
+    <div class="def-item"><div class="def-key">Elaboration</div><div class="def-val">Buat analysis model yang mengidentifikasi data, function, dan behavioral requirements.</div></div>
+    <div class="def-item"><div class="def-key">Negotiation</div><div class="def-val">Agree on deliverable system yang realistic. Identifikasi "win conditions" masing-masing stakeholder. Negosiasi menuju "win-win".</div></div>
+    <div class="def-item"><div class="def-key">Specification</div><div class="def-val">Written document, set of models, formal mathematical spec, user scenarios, atau prototype.</div></div>
+    <div class="def-item"><div class="def-key">Validation</div><div class="def-val">Review mechanism untuk: errors in content/interpretation, areas needing clarification, missing info, inconsistencies, conflicting requirements.</div></div>
+  </div>
+</div>
+
+<!-- CH 4.2 -->
+<div class="ch-section" id="ch4b">
+  <div class="ch-header"><div class="ch-tag">Chapter 4.2</div><div class="ch-title">Elicitation & Use Cases</div></div>
+  <div class="block"><div class="block-title">Quality Function Deployment (QFD)</div>
+  <div class="block-body">
+    <p><strong>Function deployment</strong>: tentukan "value" (dari perspektif customer) setiap fungsi yang diperlukan sistem.</p>
+    <p><strong>Information deployment</strong>: identifikasi data objects dan events.</p>
+    <p><strong>Task deployment</strong>: periksa perilaku sistem.</p>
+    <p><strong>Value analysis</strong>: tentukan relative priority of requirements.</p>
+  </div></div>
+  <div class="block"><div class="block-title">Use Cases</div>
+  <div class="block-body"><p>Koleksi user scenarios yang mendeskripsikan "thread of usage" dari sistem. Dijawab dari sudut pandang <strong>actor</strong> (orang atau device yang berinteraksi dengan software). Setiap scenario menjawab: siapa actor primary/secondary? Apa goals? Preconditions? Main tasks? Extensions? Variasi interaksi?</p></div></div>
+  <div class="block"><div class="block-title">4 Analysis Model Elements</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Scenario-based</div><div class="def-val">Use cases + user stories menggambarkan interaksi antara actor dan sistem.</div></div>
+    <div class="def-item"><div class="def-key">Class-based</div><div class="def-val">Kelas yang diidentifikasi dari scenarios, atribut, operasi, dan relasi.</div></div>
+    <div class="def-item"><div class="def-key">Behavioral</div><div class="def-val">State diagram menggambarkan bagaimana sistem berubah state sebagai respons terhadap events.</div></div>
+    <div class="def-item"><div class="def-key">Flow-oriented</div><div class="def-val">Data flow diagram menggambarkan bagaimana data ditransformasi melalui sistem.</div></div>
+  </div>
+</div>
+
+<!-- CH 4.3 -->
+<div class="ch-section" id="ch4c">
+  <div class="ch-header"><div class="ch-tag">Chapter 4.3</div><div class="ch-title">Validating Requirements</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Consistent</div><div class="def-val">Setiap requirement konsisten dengan overall objective sistem. Tidak conflict dengan requirement lain.</div></div>
+    <div class="def-item"><div class="def-key">Proper abstraction</div><div class="def-val">Semua requirements dispesifikasikan pada level abstraksi yang tepat. Tidak terlalu detail untuk tahap ini.</div></div>
+    <div class="def-item"><div class="def-key">Necessary</div><div class="def-val">Requirement benar-benar diperlukan, bukan hanya add-on feature yang tidak essential.</div></div>
+    <div class="def-item"><div class="def-key">Unambiguous</div><div class="def-val">Setiap requirement bounded dan unambiguous — hanya ada satu interpretasi.</div></div>
+    <div class="def-item"><div class="def-key">Achievable</div><div class="def-val">Dapat dicapai dalam technical environment yang ada.</div></div>
+    <div class="def-item"><div class="def-key">Verifiable</div><div class="def-val">Setiap requirement dapat ditest setelah diimplementasikan.</div></div>
+  </div>
+</div>
+
+<!-- CH 5.1 -->
+<div class="ch-section" id="ch5a">
+  <div class="ch-header"><div class="ch-tag">Chapter 5.1</div><div class="ch-title">Requirements Analysis</div></div>
+  <div class="block"><div class="block-title">5 Prinsip Requirements Modeling</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Prinsip 1</div><div class="def-val">Domain informasi direpresentasikan — data masuk, keluar, dan penyimpanan.</div></div>
+    <div class="def-item"><div class="def-key">Prinsip 2</div><div class="def-val">Fungsi-fungsi software didefinisikan — manfaat ke user dan dukungan internal.</div></div>
+    <div class="def-item"><div class="def-key">Prinsip 3</div><div class="def-val">Perilaku software direpresentasikan — reaksi terhadap input dari pengguna dan sistem eksternal.</div></div>
+    <div class="def-item"><div class="def-key">Prinsip 4</div><div class="def-val">Model dipartisi untuk mengungkap detail secara hierarkis — divide-and-conquer.</div></div>
+    <div class="def-item"><div class="def-key">Prinsip 5</div><div class="def-val">Task analisis bergerak dari informasi esensial menuju detail implementasi.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">Rules of Thumb untuk Analysis Model</div>
+  <div class="block-body">
+    <p>1. Fokus pada requirements yang <strong>visible within the problem or business domain</strong> — abstraksi tinggi.</p>
+    <p>2. Setiap elemen model harus menambah pemahaman tentang software requirements.</p>
+    <p>3. <strong>Delay consideration of infrastructure</strong> dan non-functional models hingga design phase.</p>
+    <p>4. <strong>Minimize coupling</strong> di seluruh sistem. 5. Model memberikan <strong>value to all stakeholders</strong>. 6. Keep the model as <strong>simple</strong> as possible.</p>
+  </div></div>
+</div>
+
+<!-- CH 5.2 -->
+<div class="ch-section" id="ch5b">
+  <div class="ch-header"><div class="ch-tag">Chapter 5.2</div><div class="ch-title">Scenario-Based Modeling</div><div class="ch-subtitle">Use Case — Creating & Documenting</div></div>
+  <div class="block"><div class="block-title">UML Actors</div>
+  <div class="block-body"><p>Actor memodelkan entitas eksternal yang berinteraksi dengan sistem. Mewakili peran yang dimainkan oleh stakeholder manusia atau hardware eksternal. Satu entitas fisik bisa digambarkan beberapa actor jika mengambil beberapa peran.</p></div></div>
+  <div class="block"><div class="block-title">Membuat Use Case</div>
+  <div class="block-body">
+    <p>1. List fungsi yang dilakukan oleh specific actor.</p>
+    <p>2. Untuk setiap step, tanya: Bisakah actor mengambil tindakan lain? Mungkinkah ada kondisi error? Mungkinkah ada perilaku lain yang di-trigger event di luar kendali actor?</p>
+  </div></div>
+  <div class="block"><div class="block-title">Primary vs Secondary Scenario</div>
+  <div class="block-body">
+    <p><strong>Primary scenario:</strong> Alur utama / happy path.</p>
+    <p><strong>Secondary scenario:</strong> Alternatif dan exceptional flows — skenario alternatif, error conditions, perilaku lain.</p>
+  </div></div>
+</div>
+
+<!-- CH 5.3 -->
+<div class="ch-section" id="ch5c">
+  <div class="ch-header"><div class="ch-tag">Chapter 5.3</div><div class="ch-title">Class-Based Modeling</div></div>
+  <div class="block"><div class="block-title">Grammatical Parse</div>
+  <div class="block-body"><p>Lakukan grammatical parse pada use cases: garis bawahi setiap <strong>noun / noun phrase → kandidat class atau atribut</strong>. Garis bawahi setiap <strong>verb → kandidat operation</strong>.</p></div></div>
+  <div class="block"><div class="block-title">7 Manifestasi Analysis Classes</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">External entities</div><div class="def-val">Sistem lain, perangkat, orang yang menghasilkan/menggunakan informasi. Contoh: Sensor, HomeOwner.</div></div>
+    <div class="def-item"><div class="def-key">Things</div><div class="def-val">Laporan, tampilan, huruf, sinyal — bagian dari information domain.</div></div>
+    <div class="def-item"><div class="def-key">Occurrences/Events</div><div class="def-val">Transfer properti, penyelesaian gerakan robot — terjadi dalam konteks operasi sistem.</div></div>
+    <div class="def-item"><div class="def-key">Roles</div><div class="def-val">Manajer, insinyur, wiraniaga — dimainkan orang yang berinteraksi dengan sistem.</div></div>
+    <div class="def-item"><div class="def-key">Organizational units</div><div class="def-val">Divisi, grup, tim — yang relevan dengan aplikasi.</div></div>
+    <div class="def-item"><div class="def-key">Places</div><div class="def-val">Lantai produksi, loading dock — menetapkan konteks masalah.</div></div>
+    <div class="def-item"><div class="def-key">Structures</div><div class="def-val">Sensor, kendaraan roda empat, komputer — mendefinisikan class objek atau related classes.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">6 Karakteristik Seleksi Class (Coad & Yourdon)</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">1. Retained information</div><div class="def-val">Informasi tentangnya harus diingat agar sistem bisa berfungsi.</div></div>
+    <div class="def-item"><div class="def-key">2. Needed services</div><div class="def-val">Harus memiliki operasi yang dapat mengubah nilai atributnya.</div></div>
+    <div class="def-item"><div class="def-key">3. Multiple attributes</div><div class="def-val">Class dengan satu atribut lebih baik jadi atribut class lain.</div></div>
+    <div class="def-item"><div class="def-key">4. Common attributes</div><div class="def-val">Satu set atribut berlaku untuk SEMUA instances class.</div></div>
+    <div class="def-item"><div class="def-key">5. Common operations</div><div class="def-val">Satu set operasi berlaku untuk SEMUA instances class.</div></div>
+    <div class="def-item"><div class="def-key">6. Essential requirements</div><div class="def-val">External entities yang menghasilkan/mengkonsumsi informasi essential hampir selalu didefinisikan sebagai class.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">3 Jenis Collaborations</div></div>
+  <div class="cards">
+    <div class="card sage"><div class="card-head">is-part-of</div><div class="card-body">Hubungan komposisi/agregasi. Satu class merupakan bagian dari class lain.</div></div>
+    <div class="card sage"><div class="card-head">has-knowledge-of</div><div class="card-body">Satu class mengetahui tentang class lain (association).</div></div>
+    <div class="card sage"><div class="card-head">depends-upon</div><div class="card-body">Satu class bergantung pada class lain untuk menyelesaikan responsibilitasnya.</div></div>
+  </div>
+</div>
+
+<!-- CH 5.4 -->
+<div class="ch-section" id="ch5d">
+  <div class="ch-header"><div class="ch-tag">Chapter 5.4</div><div class="ch-title">Behavioral & Functional Modeling</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Activity Diagram</div><div class="def-val">Flowchart UML. Rounded rect = fungsi/aktivitas, Panah = aliran, Diamond = decision (setiap panah diberi label), Garis tebal = aktivitas paralel.</div></div>
+    <div class="def-item"><div class="def-key">Swimlane Diagram</div><div class="def-val">Variasi Activity Diagram. Menunjukkan aliran aktivitas + siapa actor / analysis class yang bertanggung jawab atas setiap action.</div></div>
+    <div class="def-item"><div class="def-key">Sequence Diagram</div><div class="def-val">Menunjukkan bagaimana events menyebabkan transisi dari objek ke objek. Waktu vertikal (ke bawah). Narrow rect = waktu aktif. Solid arrow = call, Dashed = return.</div></div>
+    <div class="def-item"><div class="def-key">State Diagram</div><div class="def-val"><strong>Active state</strong> = objek sedang transformasi/processing. <strong>Passive state</strong> = nilai saat ini atribut objek. <strong>Guard</strong> = kondisi Boolean yang harus dipenuhi agar transisi terjadi.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">5 Langkah Behavioral Modeling</div>
+  <div class="block-body">
+    <p>1. Evaluasi semua use case untuk memahami urutan interaksi.</p>
+    <p>2. Identifikasi events yang mendorong urutan interaksi.</p>
+    <p>3. Buat sequence diagram untuk setiap use case.</p>
+    <p>4. Buat state diagram untuk sistem.</p>
+    <p>5. Review model perilaku untuk memverifikasi akurasi dan konsistensi.</p>
+  </div></div>
+</div>
+
+<!-- CH 7.1 -->
+<div class="ch-section" id="ch7a">
+  <div class="ch-header"><div class="ch-tag">Chapter 7.1</div><div class="ch-title">Why Architecture?</div></div>
+  <div class="block"><div class="block-title">Pentingnya Architectural Design</div>
+  <div class="block-body"><p>Architecture bukan operational software. Ini adalah <strong>representasi</strong> yang memungkinkan: (1) analisis efektivitas design, (2) mempertimbangkan alternatif pada tahap awal, (3) mengurangi risiko construction.</p></div></div>
+  <div class="cards">
+    <div class="card slate"><div class="card-head">Komunikasi</div><div class="card-body">Representasi arsitektur adalah enabler untuk komunikasi antara semua parties yang tertarik dengan pengembangan sistem.</div></div>
+    <div class="card slate"><div class="card-head">Early Design Decisions</div><div class="card-body">Arsitektur menyoroti early design decisions yang akan memiliki profound impact pada semua SE work berikutnya.</div></div>
+    <div class="card slate"><div class="card-head">Intellectual Handle</div><div class="card-body">Memberikan "intellectually graspable model" tentang bagaimana sistem distruktur dan komponen bekerja sama.</div></div>
+  </div>
+</div>
+
+<!-- CH 7.2 -->
+<div class="ch-section" id="ch7b">
+  <div class="ch-header"><div class="ch-tag">Chapter 7.2</div><div class="ch-title">Architectural Styles & Patterns</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Data-Centered</div><div class="def-val">Data store (repository) di tengah, diakses komponen lain. Contoh: database-centric systems. Mendorong integrability dan scalability.</div></div>
+    <div class="def-item"><div class="def-key">Data Flow</div><div class="def-val">Input data diubah melalui serangkaian computational components/filters. Contoh: Unix pipes. Mudah dipahami dan dipelihara.</div></div>
+    <div class="def-item"><div class="def-key">Call and Return</div><div class="def-val">Main program memanggil subprogram. Mudah dimodifikasi dan di-scale. Contoh: traditional structured programming.</div></div>
+    <div class="def-item"><div class="def-key">Object-Oriented</div><div class="def-val">Komponen sistem adalah objek yang encapsulate data dan operasi. Komunikasi via message passing. Mendukung encapsulation dan inheritance.</div></div>
+    <div class="def-item"><div class="def-key">Layered</div><div class="def-val">Setiap layer menyediakan services untuk layer di atasnya. Modifikasi minimal mempengaruhi layer lain. Contoh: OSI model, TCP/IP, MVC.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">Architectural Patterns</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Concurrency</div><div class="def-val">Aplikasi menangani banyak tasks secara paralel. Patterns: OS process management, task scheduler.</div></div>
+    <div class="def-item"><div class="def-key">Persistence</div><div class="def-val">Data persists beyond execution. Patterns: DBMS pattern, application-level persistence.</div></div>
+    <div class="def-item"><div class="def-key">Distribution</div><div class="def-val">Cara systems berkomunikasi dalam distributed environment. Broker pattern: middleman antara client dan server.</div></div>
+  </div>
+</div>
+
+<!-- CH 7.3 -->
+<div class="ch-section" id="ch7c">
+  <div class="ch-header"><div class="ch-tag">Chapter 7.3</div><div class="ch-title">Archetypes & Considerations</div></div>
+  <div class="block"><div class="block-title">Architectural Archetypes</div>
+  <div class="block-body"><p>An archetype adalah class/pattern yang merepresentasikan <strong>core abstraction yang kritis untuk arsitektur</strong> (abstract building blocks). Contoh SafeHome: Node, Detector, Indicator, Controller, SafeHome Executive.</p></div></div>
+  <div class="block"><div class="block-title">5 Architectural Considerations</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Economy</div><div class="def-val">Best software is uncluttered dan relies on abstraction. Simplicity dan elegance.</div></div>
+    <div class="def-item"><div class="def-key">Visibility</div><div class="def-val">Architectural decisions dan alasannya harus obvious bagi engineers yang memeriksa model kemudian.</div></div>
+    <div class="def-item"><div class="def-key">Spacing</div><div class="def-val">Separation of concerns tanpa hidden dependencies.</div></div>
+    <div class="def-item"><div class="def-key">Symmetry</div><div class="def-val">Architectural symmetry mengimplikasikan sistem yang consistent dan balanced dalam atributnya.</div></div>
+    <div class="def-item"><div class="def-key">Emergence</div><div class="def-val">Emergent, self-organized behavior and control.</div></div>
+  </div>
+</div>
+
+<!-- CH 7.4 -->
+<div class="ch-section" id="ch7d">
+  <div class="ch-header"><div class="ch-tag">Chapter 7.4</div><div class="ch-title">Tradeoff Analysis & Complexity</div></div>
+  <div class="block"><div class="block-title">Architectural Tradeoff Analysis — 6 Langkah</div></div>
+  <div class="flow-wrap">
+    <div class="flow-step act"><div class="flow-num">1</div><div class="flow-name">Collect scenarios</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-name">Elicit req &amp; env</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-name">Describe styles</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-name">Evaluate QA</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-name">Identify sensitivity</div></div><div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-name">Critique</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">3 Jenis Architectural Dependencies (Complexity)</div></div>
+  <div class="def-list">
+    <div class="def-item"><div class="def-key">Sharing dependencies</div><div class="def-val">Consumers menggunakan resource yang sama, atau producers produce untuk consumers yang sama.</div></div>
+    <div class="def-item"><div class="def-key">Flow dependencies</div><div class="def-val">Dependence antara producers dan consumers of resources.</div></div>
+    <div class="def-item"><div class="def-key">Constrained dependencies</div><div class="def-val">Constraints pada relative flow of control antara sekumpulan activities.</div></div>
+  </div>
+  <div class="block" style="margin-top:20px;"><div class="block-title">Pattern-Based Architecture Review — 6 Langkah</div>
+  <div class="block-body">
+    <p>1. Identifikasi dan discuss quality attributes dengan use case walkthrough.</p>
+    <p>2. Discuss diagram arsitektur terkait requirements-nya.</p>
+    <p>3. Identifikasi architecture patterns yang digunakan dan match ke structure pattern.</p>
+    <p>4. Gunakan dokumentasi dan use cases untuk menentukan efek tiap pattern pada quality attributes.</p>
+    <p>5. Identifikasi semua quality issues yang dimunculkan oleh architecture patterns.</p>
+    <p>6. Develop short summary of issues dan buat revisi.</p>
+  </div></div>
+</div>
+
+    </div><!-- /main-content -->
+  </div><!-- /two-col -->
+</div><!-- /page-materi -->
+<!-- UML PAGE -->
+<div class="page" id="page-uml">
+  <div class="hero" style="padding:52px 44px 76px;">
+    <div class="hero-eyebrow">Chapter 6 · UML</div>
+    <h1 class="hero-title">9 Tipe Diagram UML<br><em>dengan Contoh SVG</em></h1>
+    <p class="hero-sub">Unified Modeling Language — OMG Standard. Booch + Rumbaugh + Jacobson (1994–1997).</p>
+  </div>
+  <div class="wrap">
+    <div class="inner-tabs" style="flex-wrap:wrap;">
+      <button class="inner-tab active" onclick="showUML('usecase',this)">Use Case</button>
+      <button class="inner-tab" onclick="showUML('class',this)">Class Diagram</button>
+      <button class="inner-tab" onclick="showUML('sequence',this)">Sequence</button>
+      <button class="inner-tab" onclick="showUML('activity',this)">Activity</button>
+      <button class="inner-tab" onclick="showUML('state',this)">State</button>
+      <button class="inner-tab" onclick="showUML('collab',this)">Collaboration</button>
+      <button class="inner-tab" onclick="showUML('component',this)">Component</button>
+      <button class="inner-tab" onclick="showUML('deploy',this)">Deployment</button>
+      <button class="inner-tab" onclick="showUML('object',this)">Object</button>
+    </div>
+
+    <!-- USE CASE -->
+    <div class="inner-panel active" id="uml-usecase">
+      <div class="block"><div class="block-title">Use Case Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Dynamic View. Digunakan selama requirements elicitation untuk merepresentasikan external behavior sistem. Elemen: Actor (stick figure), Use Case (oval), Association (garis), System boundary (kotak).</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Sistem ATM BankCerdas — include & extend</div>
+        <svg viewBox="0 0 620 400" width="100%" style="max-width:620px">
+          <defs>
+            <marker id="arr1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#3B4F5C"/></marker>
+            <marker id="arr2" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#B5441A"/></marker>
+          </defs>
+          <rect x="150" y="20" width="360" height="360" rx="8" fill="none" stroke="#EDE6D8" stroke-width="1.5"/>
+          <text x="330" y="40" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#7A6B5A">ATM BankCerdas System</text>
+          <!-- Actor Nasabah -->
+          <circle cx="60" cy="120" r="14" fill="none" stroke="#B5441A" stroke-width="1.5"/>
+          <line x1="60" y1="134" x2="60" y2="180" stroke="#B5441A" stroke-width="1.5"/>
+          <line x1="32" y1="155" x2="88" y2="155" stroke="#B5441A" stroke-width="1.5"/>
+          <line x1="60" y1="180" x2="36" y2="205" stroke="#B5441A" stroke-width="1.5"/>
+          <line x1="60" y1="180" x2="84" y2="205" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="60" y="225" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#B5441A">Nasabah</text>
+          <!-- Actor Core Banking -->
+          <circle cx="555" cy="200" r="14" fill="none" stroke="#4A6741" stroke-width="1.5"/>
+          <line x1="555" y1="214" x2="555" y2="260" stroke="#4A6741" stroke-width="1.5"/>
+          <line x1="527" y1="235" x2="583" y2="235" stroke="#4A6741" stroke-width="1.5"/>
+          <line x1="555" y1="260" x2="531" y2="285" stroke="#4A6741" stroke-width="1.5"/>
+          <line x1="555" y1="260" x2="579" y2="285" stroke="#4A6741" stroke-width="1.5"/>
+          <text x="555" y="300" text-anchor="middle" font-family="Instrument Serif,serif" font-size="10" fill="#4A6741">Core Banking</text>
+          <!-- Use Cases -->
+          <ellipse cx="290" cy="90" rx="88" ry="24" fill="none" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="290" y="94" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Insert Card &amp; PIN</text>
+          <ellipse cx="290" cy="168" rx="78" ry="24" fill="none" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="290" y="172" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Cek Saldo</text>
+          <ellipse cx="290" cy="246" rx="78" ry="24" fill="none" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="290" y="250" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Tarik Tunai</text>
+          <ellipse cx="290" cy="324" rx="78" ry="24" fill="none" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="290" y="328" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Transfer</text>
+          <!-- Error UC extend -->
+          <ellipse cx="445" cy="246" rx="68" ry="22" fill="none" stroke="#B5441A" stroke-width="1" stroke-dasharray="4"/>
+          <text x="445" y="243" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">Error: Saldo</text>
+          <text x="445" y="256" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">Tidak Cukup</text>
+          <!-- Nasabah connections -->
+          <line x1="88" y1="128" x2="200" y2="95" stroke="#7A6B5A" stroke-width="1"/>
+          <line x1="88" y1="145" x2="210" y2="170" stroke="#7A6B5A" stroke-width="1"/>
+          <line x1="88" y1="158" x2="212" y2="246" stroke="#7A6B5A" stroke-width="1"/>
+          <line x1="88" y1="168" x2="212" y2="322" stroke="#7A6B5A" stroke-width="1"/>
+          <!-- include arrows -->
+          <line x1="290" y1="144" x2="290" y2="114" stroke="#3B4F5C" stroke-width="1" stroke-dasharray="4" marker-end="url(#arr1)"/>
+          <text x="296" y="132" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">&lt;&lt;include&gt;&gt;</text>
+          <line x1="290" y1="222" x2="290" y2="192" stroke="#3B4F5C" stroke-width="1" stroke-dasharray="4" marker-end="url(#arr1)"/>
+          <text x="296" y="210" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">&lt;&lt;include&gt;&gt;</text>
+          <line x1="290" y1="300" x2="290" y2="270" stroke="#3B4F5C" stroke-width="1" stroke-dasharray="4" marker-end="url(#arr1)"/>
+          <text x="296" y="288" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">&lt;&lt;include&gt;&gt;</text>
+          <!-- extend -->
+          <line x1="368" y1="246" x2="445" y2="246" stroke="#B5441A" stroke-width="1" stroke-dasharray="4"/>
+          <text x="374" y="240" font-family="DM Mono,monospace" font-size="8" fill="#B5441A">&lt;&lt;extend&gt;&gt;</text>
+          <!-- Core Banking connections -->
+          <line x1="527" y1="205" x2="368" y2="172" stroke="#4A6741" stroke-width="1"/>
+          <line x1="527" y1="215" x2="368" y2="250" stroke="#4A6741" stroke-width="1"/>
+          <line x1="527" y1="220" x2="368" y2="328" stroke="#4A6741" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="block"><div class="block-title">Include vs Extend</div></div>
+      <div class="def-list">
+        <div class="def-item"><div class="def-key">&lt;&lt;include&gt;&gt;</div><div class="def-val">Behavior yang <strong>selalu</strong> dieksekusi sebagai bagian mandatory (reuse). Direction: use case yang meng-include → yang di-include. Contoh: semua transaksi ATM include "Insert Card &amp; PIN".</div></div>
+        <div class="def-item"><div class="def-key">&lt;&lt;extend&gt;&gt;</div><div class="def-val">Exceptional atau seldom invoked cases. Direction: extending use case → extended use case. Contoh: "Error Saldo" extends "Tarik Tunai" hanya jika saldo tidak cukup.</div></div>
+      </div>
+    </div>
+
+    <!-- CLASS -->
+    <div class="inner-panel" id="uml-class">
+      <div class="block"><div class="block-title">Class Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Static View. Menunjukkan classes, atribut, methods, dan relasi. STATIC = what interacts, not what happens. Format class: Nama | Atribut | Operations. Visibility: + (public), - (private), # (protected).</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Sistem Online Shop — 4 relasi + multiplicity</div>
+        <svg viewBox="0 0 660 380" width="100%" style="max-width:660px">
+          <!-- Customer -->
+          <rect x="20" y="60" width="145" height="100" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5" rx="2"/>
+          <rect x="20" y="60" width="145" height="26" fill="#3B4F5C" rx="2"/>
+          <text x="92" y="77" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white" font-weight="bold">Customer</text>
+          <line x1="20" y1="86" x2="165" y2="86" stroke="#3B4F5C" stroke-width="1"/>
+          <text x="28" y="102" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-customerId: int</text>
+          <text x="28" y="115" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-name: String</text>
+          <text x="28" y="128" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-email: String</text>
+          <line x1="20" y1="134" x2="165" y2="134" stroke="#EDE6D8" stroke-width="1"/>
+          <text x="28" y="148" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">+placeOrder()</text>
+          <!-- Order -->
+          <rect x="250" y="60" width="150" height="110" fill="#F9F6F0" stroke="#B5441A" stroke-width="1.5" rx="2"/>
+          <rect x="250" y="60" width="150" height="26" fill="#B5441A" rx="2"/>
+          <text x="325" y="77" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white" font-weight="bold">Order</text>
+          <line x1="250" y1="86" x2="400" y2="86" stroke="#B5441A" stroke-width="1"/>
+          <text x="258" y="102" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-orderId: int</text>
+          <text x="258" y="115" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-orderDate: Date</text>
+          <text x="258" y="128" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-status: String</text>
+          <line x1="250" y1="134" x2="400" y2="134" stroke="#EDE6D8" stroke-width="1"/>
+          <text x="258" y="148" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">+calculateTotal()</text>
+          <text x="258" y="160" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">+cancel()</text>
+          <!-- OrderItem -->
+          <rect x="250" y="250" width="150" height="100" fill="#F9F6F0" stroke="#4A6741" stroke-width="1.5" rx="2"/>
+          <rect x="250" y="250" width="150" height="26" fill="#4A6741" rx="2"/>
+          <text x="325" y="267" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white" font-weight="bold">OrderItem</text>
+          <line x1="250" y1="276" x2="400" y2="276" stroke="#4A6741" stroke-width="1"/>
+          <text x="258" y="292" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-quantity: int</text>
+          <text x="258" y="305" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-unitPrice: double</text>
+          <line x1="250" y1="311" x2="400" y2="311" stroke="#EDE6D8" stroke-width="1"/>
+          <text x="258" y="326" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">+getSubtotal()</text>
+          <!-- Product -->
+          <rect x="490" y="170" width="150" height="100" fill="#F9F6F0" stroke="#D4781A" stroke-width="1.5" rx="2"/>
+          <rect x="490" y="170" width="150" height="26" fill="#D4781A" rx="2"/>
+          <text x="565" y="187" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white" font-weight="bold">Product</text>
+          <line x1="490" y1="196" x2="640" y2="196" stroke="#D4781A" stroke-width="1"/>
+          <text x="498" y="212" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-productId: int</text>
+          <text x="498" y="225" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-name: String</text>
+          <text x="498" y="238" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">-price: double</text>
+          <line x1="490" y1="244" x2="640" y2="244" stroke="#EDE6D8" stroke-width="1"/>
+          <text x="498" y="259" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">+checkStock()</text>
+          <!-- Association: Customer 1 --0..* Order -->
+          <line x1="165" y1="110" x2="250" y2="110" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="167" y="104" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">1</text>
+          <text x="230" y="104" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">0..*</text>
+          <text x="185" y="122" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">places</text>
+          <!-- Composition: Order ◆--1..* OrderItem -->
+          <line x1="325" y1="170" x2="325" y2="250" stroke="#B5441A" stroke-width="1.5"/>
+          <polygon points="325,174 320,185 325,196 330,185" fill="#B5441A"/>
+          <text x="333" y="195" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">1</text>
+          <text x="333" y="245" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">1..*</text>
+          <text x="340" y="213" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">contains</text>
+          <!-- Association: OrderItem *--1 Product -->
+          <line x1="400" y1="295" x2="490" y2="250" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="402" y="292" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">*</text>
+          <text x="473" y="246" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">1</text>
+          <text x="425" y="268" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">refers to</text>
+        </svg>
+      </div>
+      <div class="block"><div class="block-title">4 Relasi Class Diagram</div></div>
+      <div class="def-list">
+        <div class="def-item"><div class="def-key">Association</div><div class="def-val">Hubungan biasa. Garis solid. Contoh: Customer "places" Order. Bisa dua arah atau satu arah.</div></div>
+        <div class="def-item"><div class="def-key">Aggregation (hollow ◇)</div><div class="def-val">Has-a LEMAH. Part bisa exist tanpa whole. Hollow diamond di sisi whole.</div></div>
+        <div class="def-item"><div class="def-key">Composition (filled ◆)</div><div class="def-val">Has-a KUAT. Part tidak bisa exist tanpa whole. Filled diamond di sisi whole. Contoh: Order ◆ OrderItem.</div></div>
+        <div class="def-item"><div class="def-key">Inheritance (△)</div><div class="def-val">Is-a. Subclass mewarisi semua atribut dan operasi superclass. Arrow terbuka menuju superclass.</div></div>
+      </div>
+      <div class="cards" style="margin-top:16px;">
+        <div class="card slate"><div class="card-head">1</div><div class="card-body">Tepat satu</div></div>
+        <div class="card slate"><div class="card-head">0..*</div><div class="card-body">Nol atau lebih</div></div>
+        <div class="card slate"><div class="card-head">1..*</div><div class="card-body">Satu atau lebih</div></div>
+        <div class="card slate"><div class="card-head">0..1</div><div class="card-body">Opsional (nol atau satu)</div></div>
+      </div>
+    </div>
+
+    <!-- SEQUENCE -->
+    <div class="inner-panel" id="uml-sequence">
+      <div class="block"><div class="block-title">Sequence Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Dynamic View (Interaction). Menunjukkan urutan messages antara objek. Waktu vertikal ke bawah. Lifeline = garis putus-putus, Activation bar = kotak sempit (objek sedang aktif). Solid arrow → = call, Dashed ⇢ = return.</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Login & Aktivasi Sensor SafeHome</div>
+        <svg viewBox="0 0 680 360" width="100%" style="max-width:680px">
+          <defs>
+            <marker id="sq1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#B5441A"/></marker>
+            <marker id="sq2" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#4A6741"/></marker>
+            <marker id="sq3" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#D4781A"/></marker>
+          </defs>
+          <!-- Headers -->
+          <rect x="30" y="20" width="100" height="28" fill="#B5441A" rx="4"/>
+          <text x="80" y="38" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white">Homeowner</text>
+          <rect x="200" y="20" width="110" height="28" fill="#3B4F5C" rx="4"/>
+          <text x="255" y="38" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white">ControlPanel</text>
+          <rect x="380" y="20" width="90" height="28" fill="#4A6741" rx="4"/>
+          <text x="425" y="38" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white">System</text>
+          <rect x="540" y="20" width="90" height="28" fill="#D4781A" rx="4"/>
+          <text x="585" y="38" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="white">Sensor</text>
+          <!-- Lifelines -->
+          <line x1="80" y1="48" x2="80" y2="350" stroke="#B5441A" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="255" y1="48" x2="255" y2="350" stroke="#3B4F5C" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="425" y1="48" x2="425" y2="350" stroke="#4A6741" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="585" y1="48" x2="585" y2="350" stroke="#D4781A" stroke-width="1" stroke-dasharray="5,4"/>
+          <!-- Activation bars -->
+          <rect x="76" y="75" width="8" height="255" fill="#B5441A" opacity="0.25"/>
+          <rect x="251" y="95" width="8" height="195" fill="#3B4F5C" opacity="0.25"/>
+          <rect x="421" y="130" width="8" height="135" fill="#4A6741" opacity="0.25"/>
+          <rect x="581" y="260" width="8" height="50" fill="#D4781A" opacity="0.25"/>
+          <!-- Messages -->
+          <line x1="8" y1="75" x2="76" y2="75" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#sq1)"/>
+          <text x="10" y="70" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">System Ready</text>
+          <line x1="84" y1="105" x2="251" y2="105" stroke="#B5441A" stroke-width="1.5" marker-end="url(#sq1)"/>
+          <text x="100" y="100" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">enterPassword()</text>
+          <line x1="259" y1="135" x2="421" y2="135" stroke="#3B4F5C" stroke-width="1.5" marker-end="url(#sq2)"/>
+          <text x="270" y="130" font-family="DM Mono,monospace" font-size="9" fill="#3B4F5C">requestLookup(pwd)</text>
+          <line x1="421" y1="172" x2="259" y2="172" stroke="#4A6741" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#sq2)"/>
+          <text x="280" y="167" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">result(found)</text>
+          <rect x="210" y="183" width="75" height="16" fill="none" stroke="#EDE6D8" stroke-width="1" rx="3"/>
+          <text x="248" y="195" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">Comparing</text>
+          <line x1="259" y1="210" x2="421" y2="210" stroke="#3B4F5C" stroke-width="1.5" marker-end="url(#sq2)"/>
+          <text x="266" y="205" font-family="DM Mono,monospace" font-size="9" fill="#3B4F5C">password=Correct</text>
+          <line x1="429" y1="250" x2="581" y2="250" stroke="#4A6741" stroke-width="1.5" marker-end="url(#sq3)"/>
+          <text x="436" y="245" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">requestActivation()</text>
+          <line x1="581" y1="285" x2="429" y2="285" stroke="#D4781A" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#sq3)"/>
+          <text x="436" y="280" font-family="DM Mono,monospace" font-size="9" fill="#D4781A">activated()</text>
+          <line x1="421" y1="320" x2="84" y2="320" stroke="#4A6741" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#sq1)"/>
+          <text x="185" y="315" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">Activation Successful</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="inner-panel" id="uml-activity">
+      <div class="block"><div class="block-title">Activity Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Dynamic View. Workflow atau langkah use case. Rounded rectangle = aktivitas, Diamond ◇ = decision, ● = start, ⊗ = end, Thick bar = fork/join parallel, Arrow = flow.</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Proses Login ATM</div>
+        <svg viewBox="0 0 380 500" width="100%" style="max-width:380px">
+          <defs><marker id="act1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <circle cx="190" cy="28" r="12" fill="#B5441A"/>
+          <line x1="190" y1="40" x2="190" y2="64" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <rect x="105" y="64" width="170" height="34" rx="17" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="190" y="85" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Insert Kartu ATM</text>
+          <line x1="190" y1="98" x2="190" y2="122" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <rect x="105" y="122" width="170" height="34" rx="17" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="190" y="143" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#1A1209">Input PIN</text>
+          <line x1="190" y1="156" x2="190" y2="182" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <!-- Decision PIN valid? -->
+          <polygon points="190,182 228,208 190,234 152,208" fill="none" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="190" y="213" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">PIN valid?</text>
+          <!-- Yes branch -->
+          <line x1="228" y1="208" x2="308" y2="208" stroke="#7A6B5A" stroke-width="1.5"/>
+          <line x1="308" y1="208" x2="308" y2="280" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <text x="260" y="200" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">Ya</text>
+          <!-- No branch -->
+          <line x1="190" y1="234" x2="190" y2="262" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <text x="196" y="252" font-family="DM Mono,monospace" font-size="9" fill="#B5441A">Tidak</text>
+          <!-- Error -->
+          <rect x="100" y="262" width="180" height="34" rx="17" fill="#FFF0EC" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="190" y="283" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#B5441A">Tampilkan Error</text>
+          <line x1="190" y1="296" x2="190" y2="322" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <!-- Tries decision -->
+          <polygon points="190,322 228,348 190,374 152,348" fill="none" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="190" y="352" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#D4781A">Tries &lt; 3?</text>
+          <!-- Retry -->
+          <line x1="152" y1="348" x2="55" y2="348" stroke="#7A6B5A" stroke-width="1"/>
+          <line x1="55" y1="348" x2="55" y2="140" stroke="#7A6B5A" stroke-width="1"/>
+          <line x1="55" y1="140" x2="105" y2="140" stroke="#7A6B5A" stroke-width="1" marker-end="url(#act1)"/>
+          <text x="34" y="252" font-family="DM Mono,monospace" font-size="7" fill="#D4781A" writing-mode="vertical-rl">Coba lagi</text>
+          <!-- Block -->
+          <line x1="190" y1="374" x2="190" y2="400" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#act1)"/>
+          <text x="197" y="390" font-family="DM Mono,monospace" font-size="8" fill="#B5441A">Blokir</text>
+          <rect x="100" y="400" width="180" height="34" rx="17" fill="#FFF0EC" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="190" y="421" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#B5441A">Blokir Kartu</text>
+          <line x1="190" y1="434" x2="190" y2="460" stroke="#7A6B5A" stroke-width="1.5"/>
+          <!-- Success -->
+          <rect x="244" y="280" width="130" height="34" rx="17" fill="#EFF7ED" stroke="#4A6741" stroke-width="1.5"/>
+          <text x="309" y="301" text-anchor="middle" font-family="Instrument Serif,serif" font-size="11" fill="#4A6741">Tampilkan Menu</text>
+          <line x1="309" y1="314" x2="309" y2="460" stroke="#7A6B5A" stroke-width="1.5"/>
+          <line x1="309" y1="460" x2="210" y2="460" stroke="#7A6B5A" stroke-width="1.5"/>
+          <!-- End -->
+          <circle cx="190" cy="460" r="10" fill="none" stroke="#B5441A" stroke-width="2"/>
+          <circle cx="190" cy="460" r="6" fill="#B5441A"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- STATE -->
+    <div class="inner-panel" id="uml-state">
+      <div class="block"><div class="block-title">State Diagram (Statechart)</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Dynamic View. Lifecycle satu objek — bagaimana berubah state sebagai respons terhadap events. Elemen: State (rounded rect), Transition (arrow + event[guard]/action), Initial state (●), Final state (⊗).</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: State Diagram Order E-Commerce</div>
+        <svg viewBox="0 0 580 320" width="100%" style="max-width:580px">
+          <defs><marker id="st1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <circle cx="55" cy="155" r="10" fill="#B5441A"/>
+          <line x1="65" y1="155" x2="95" y2="155" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#st1)"/>
+          <!-- Created -->
+          <rect x="95" y="132" width="88" height="46" rx="23" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="139" y="151" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Created</text>
+          <text x="139" y="166" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">entry/setDate()</text>
+          <!-- Confirmed -->
+          <rect x="245" y="72" width="100" height="46" rx="23" fill="#F9F6F0" stroke="#4A6741" stroke-width="1.5"/>
+          <text x="295" y="91" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Confirmed</text>
+          <text x="295" y="107" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">do/checkInventory()</text>
+          <!-- Shipped -->
+          <rect x="415" y="132" width="88" height="46" rx="23" fill="#F9F6F0" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="459" y="160" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Shipped</text>
+          <!-- Delivered -->
+          <rect x="415" y="230" width="88" height="46" rx="23" fill="#EFF7ED" stroke="#4A6741" stroke-width="2"/>
+          <text x="459" y="258" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#4A6741">Delivered</text>
+          <!-- Cancelled -->
+          <rect x="245" y="230" width="100" height="46" rx="23" fill="#FFF0EC" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="295" y="258" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#B5441A">Cancelled</text>
+          <!-- Final -->
+          <circle cx="530" cy="253" r="10" fill="none" stroke="#7A6B5A" stroke-width="2"/>
+          <circle cx="530" cy="253" r="6" fill="#7A6B5A"/>
+          <!-- Transitions -->
+          <line x1="183" y1="143" x2="245" y2="108" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#st1)"/>
+          <text x="185" y="122" font-family="DM Mono,monospace" font-size="8" fill="#4A6741">paymentReceived</text>
+          <line x1="345" y1="104" x2="415" y2="146" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#st1)"/>
+          <text x="350" y="125" font-family="DM Mono,monospace" font-size="8" fill="#D4781A">shipOrder</text>
+          <line x1="459" y1="178" x2="459" y2="230" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#st1)"/>
+          <text x="465" y="206" font-family="DM Mono,monospace" font-size="8" fill="#4A6741">delivered</text>
+          <line x1="503" y1="253" x2="520" y2="253" stroke="#7A6B5A" stroke-width="1.5" marker-end="url(#st1)"/>
+          <!-- cancel from Created -->
+          <line x1="139" y1="178" x2="245" y2="248" stroke="#B5441A" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#st1)"/>
+          <text x="148" y="226" font-family="DM Mono,monospace" font-size="8" fill="#B5441A">cancel</text>
+          <!-- cancel from Confirmed -->
+          <line x1="295" y1="118" x2="295" y2="230" stroke="#B5441A" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#st1)"/>
+          <text x="300" y="178" font-family="DM Mono,monospace" font-size="8" fill="#B5441A">cancel</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- COLLABORATION -->
+    <div class="inner-panel" id="uml-collab">
+      <div class="block"><div class="block-title">Collaboration (Communication) Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Dynamic View. Menunjukkan structural organization objects dan messages. Fokus pada <strong>structural organization</strong> (vs Sequence yang fokus pada time ordering). Pesan diberi nomor untuk urutan.</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Registrasi User (Controller Pattern)</div>
+        <svg viewBox="0 0 560 300" width="100%" style="max-width:560px">
+          <defs><marker id="co1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <rect x="20" y="120" width="120" height="34" rx="4" fill="#F9F6F0" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="80" y="135" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">:RegisterForm</text>
+          <text x="80" y="148" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#B5441A">(UI Layer)</text>
+          <rect x="220" y="38" width="120" height="34" rx="4" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="280" y="53" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">:UserController</text>
+          <text x="280" y="66" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#3B4F5C">(Controller)</text>
+          <rect x="220" y="210" width="120" height="34" rx="4" fill="#F9F6F0" stroke="#4A6741" stroke-width="1.5"/>
+          <text x="280" y="225" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">:UserService</text>
+          <text x="280" y="238" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4A6741">(Service)</text>
+          <rect x="420" y="120" width="120" height="34" rx="4" fill="#F9F6F0" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="480" y="135" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">:UserRepository</text>
+          <text x="480" y="148" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#D4781A">(Database)</text>
+          <!-- Links with numbered messages -->
+          <line x1="140" y1="137" x2="220" y2="70" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="148" y="98" font-family="DM Mono,monospace" font-size="9" fill="#3B4F5C">1: submit(formData)</text>
+          <line x1="280" y1="72" x2="280" y2="210" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="287" y="148" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">2: createUser(data)</text>
+          <line x1="340" y1="228" x2="420" y2="155" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="348" y="182" font-family="DM Mono,monospace" font-size="9" fill="#D4781A">3: save(user)</text>
+          <line x1="420" y1="148" x2="340" y2="222" stroke="#7A6B5A" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#co1)"/>
+          <text x="348" y="198" font-family="DM Mono,monospace" font-size="9" fill="#D4781A">3.1: userId</text>
+          <line x1="280" y1="210" x2="220" y2="72" stroke="#7A6B5A" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#co1)"/>
+          <text x="196" y="148" font-family="DM Mono,monospace" font-size="9" fill="#4A6741">4: success</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- COMPONENT -->
+    <div class="inner-panel" id="uml-component">
+      <div class="block"><div class="block-title">Component Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Static View (Implementation). Bagaimana sistem dibagi komponen-komponen dan dependensi antar komponen. Notasi: kotak dengan ikon komponen, dependency arrow (dashed).</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Aplikasi E-Learning — 3 layers</div>
+        <svg viewBox="0 0 600 340" width="100%" style="max-width:600px">
+          <defs><marker id="cm1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <!-- Presentation Layer -->
+          <rect x="20" y="18" width="560" height="90" rx="6" fill="none" stroke="#EDE6D8" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="28" y="34" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">«layer» Presentation</text>
+          <rect x="38" y="44" width="120" height="46" rx="4" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <rect x="36" y="51" width="9" height="7" fill="#3B4F5C" rx="1"/><rect x="36" y="62" width="9" height="7" fill="#3B4F5C" rx="1"/>
+          <text x="98" y="64" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">WebApp UI</text>
+          <text x="98" y="78" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">React SPA</text>
+          <rect x="210" y="44" width="120" height="46" rx="4" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <rect x="208" y="51" width="9" height="7" fill="#3B4F5C" rx="1"/><rect x="208" y="62" width="9" height="7" fill="#3B4F5C" rx="1"/>
+          <text x="270" y="64" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Mobile App</text>
+          <text x="270" y="78" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">React Native</text>
+          <!-- Business Layer -->
+          <rect x="20" y="130" width="560" height="90" rx="6" fill="none" stroke="#EDE6D8" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="28" y="148" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">«layer» Business Logic</text>
+          <rect x="38" y="155" width="120" height="46" rx="4" fill="#EFF7ED" stroke="#4A6741" stroke-width="1.5"/>
+          <rect x="36" y="162" width="9" height="7" fill="#4A6741" rx="1"/><rect x="36" y="173" width="9" height="7" fill="#4A6741" rx="1"/>
+          <text x="98" y="175" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Course Service</text>
+          <text x="98" y="189" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">Spring Boot</text>
+          <rect x="210" y="155" width="120" height="46" rx="4" fill="#EFF7ED" stroke="#4A6741" stroke-width="1.5"/>
+          <rect x="208" y="162" width="9" height="7" fill="#4A6741" rx="1"/><rect x="208" y="173" width="9" height="7" fill="#4A6741" rx="1"/>
+          <text x="270" y="175" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Auth Service</text>
+          <text x="270" y="189" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">JWT + OAuth2</text>
+          <rect x="380" y="155" width="120" height="46" rx="4" fill="#EFF7ED" stroke="#4A6741" stroke-width="1.5"/>
+          <rect x="378" y="162" width="9" height="7" fill="#4A6741" rx="1"/><rect x="378" y="173" width="9" height="7" fill="#4A6741" rx="1"/>
+          <text x="440" y="175" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Payment Svc</text>
+          <text x="440" y="189" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">Stripe API</text>
+          <!-- Data Layer -->
+          <rect x="20" y="242" width="560" height="80" rx="6" fill="none" stroke="#EDE6D8" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="28" y="258" font-family="DM Mono,monospace" font-size="9" fill="#7A6B5A">«layer» Data</text>
+          <rect x="70" y="268" width="115" height="36" rx="4" fill="#FFF8EC" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="128" y="290" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">PostgreSQL</text>
+          <rect x="240" y="268" width="115" height="36" rx="4" fill="#FFF8EC" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="298" y="290" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Redis Cache</text>
+          <rect x="410" y="268" width="115" height="36" rx="4" fill="#FFF8EC" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="468" y="290" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">S3 Storage</text>
+          <!-- Dependencies -->
+          <line x1="98" y1="90" x2="98" y2="155" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#cm1)"/>
+          <line x1="270" y1="90" x2="270" y2="155" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#cm1)"/>
+          <line x1="128" y1="201" x2="128" y2="268" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#cm1)"/>
+          <line x1="270" y1="201" x2="298" y2="268" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#cm1)"/>
+          <line x1="440" y1="201" x2="468" y2="268" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#cm1)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- DEPLOYMENT -->
+    <div class="inner-panel" id="uml-deploy">
+      <div class="block"><div class="block-title">Deployment Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Static View (Physical). Distribusi software artifacts ke hardware nodes. Node = kotak 3D, Artifact = komponen yang di-deploy, Association = communication path.</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Deployment Diagram Web App 3-Tier</div>
+        <svg viewBox="0 0 580 320" width="100%" style="max-width:580px">
+          <defs><marker id="dp1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <!-- Client -->
+          <rect x="20" y="120" width="115" height="75" rx="4" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="2"/>
+          <rect x="28" y="110" width="100" height="14" rx="2" fill="#3B4F5C"/>
+          <text x="78" y="121" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="white">«device»</text>
+          <text x="78" y="150" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Client Browser</text>
+          <rect x="30" y="160" width="94" height="22" rx="2" fill="#EDE6D8"/>
+          <text x="77" y="175" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#3B4F5C">«artifact» index.js</text>
+          <!-- Web Server -->
+          <rect x="210" y="55" width="135" height="88" rx="4" fill="#F9F6F0" stroke="#B5441A" stroke-width="2"/>
+          <rect x="220" y="45" width="115" height="14" rx="2" fill="#B5441A"/>
+          <text x="278" y="56" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="white">«server»</text>
+          <text x="278" y="82" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">Nginx Web Server</text>
+          <rect x="220" y="92" width="115" height="19" rx="2" fill="#EDE6D8"/>
+          <text x="278" y="105" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#B5441A">«artifact» API Server</text>
+          <rect x="220" y="114" width="115" height="19" rx="2" fill="#EDE6D8"/>
+          <text x="278" y="127" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#B5441A">«artifact» StaticFiles</text>
+          <!-- DB Server -->
+          <rect x="210" y="198" width="135" height="78" rx="4" fill="#F9F6F0" stroke="#4A6741" stroke-width="2"/>
+          <rect x="220" y="188" width="115" height="14" rx="2" fill="#4A6741"/>
+          <text x="278" y="199" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="white">«server»</text>
+          <text x="278" y="225" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">DB Server</text>
+          <rect x="220" y="235" width="115" height="22" rx="2" fill="#EDE6D8"/>
+          <text x="278" y="250" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#4A6741">«artifact» PostgreSQL</text>
+          <!-- CDN -->
+          <rect x="420" y="120" width="125" height="75" rx="4" fill="#F9F6F0" stroke="#D4781A" stroke-width="2"/>
+          <rect x="430" y="110" width="106" height="14" rx="2" fill="#D4781A"/>
+          <text x="483" y="121" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="white">«cloud»</text>
+          <text x="483" y="148" text-anchor="middle" font-family="Fraunces,serif" font-size="10" fill="#1A1209">CDN CloudFront</text>
+          <rect x="430" y="158" width="106" height="22" rx="2" fill="#EDE6D8"/>
+          <text x="483" y="173" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#D4781A">«artifact» MediaFiles</text>
+          <!-- Connections -->
+          <line x1="135" y1="157" x2="210" y2="100" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="145" y="125" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">HTTPS</text>
+          <line x1="278" y1="143" x2="278" y2="188" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="285" y="168" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">JDBC</text>
+          <line x1="345" y1="130" x2="420" y2="155" stroke="#7A6B5A" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="355" y="142" font-family="DM Mono,monospace" font-size="7" fill="#7A6B5A">static files</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- OBJECT -->
+    <div class="inner-panel" id="uml-object">
+      <div class="block"><div class="block-title">Object Diagram</div>
+      <div class="block-body"><p><strong>Tipe:</strong> Static View. Snapshot sistem pada waktu tertentu. Menunjukkan <strong>instance konkret</strong> dari class dengan nilai atribut spesifik. Perbedaan: Class Diagram = template/blueprint. Object Diagram = instance nyata. Nama instance <u>digarisbawahi</u>, format: <u>nama:Class</u>.</p></div></div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">Contoh: Instance konkret saat session login Budi</div>
+        <svg viewBox="0 0 580 270" width="100%" style="max-width:580px">
+          <defs><marker id="ob1" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#7A6B5A"/></marker></defs>
+          <!-- Session -->
+          <rect x="20" y="55" width="160" height="86" rx="4" fill="#F9F6F0" stroke="#B5441A" stroke-width="1.5"/>
+          <text x="100" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#B5441A" text-decoration="underline">session1:Session</text>
+          <line x1="20" y1="82" x2="180" y2="82" stroke="#B5441A" stroke-width="1"/>
+          <text x="28" y="97" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">sessionId = "abc123"</text>
+          <text x="28" y="110" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">createdAt = 14:32:01</text>
+          <text x="28" y="123" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">isActive = true</text>
+          <!-- User -->
+          <rect x="225" y="28" width="160" height="104" rx="4" fill="#F9F6F0" stroke="#3B4F5C" stroke-width="1.5"/>
+          <text x="305" y="48" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#3B4F5C" text-decoration="underline">budi:User</text>
+          <line x1="225" y1="55" x2="385" y2="55" stroke="#3B4F5C" stroke-width="1"/>
+          <text x="233" y="70" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">userId = 42</text>
+          <text x="233" y="83" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">name = "Budi Santoso"</text>
+          <text x="233" y="96" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">email = "budi@mail.com"</text>
+          <text x="233" y="109" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">role = "student"</text>
+          <!-- Cart -->
+          <rect x="225" y="175" width="160" height="75" rx="4" fill="#F9F6F0" stroke="#4A6741" stroke-width="1.5"/>
+          <text x="305" y="195" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#4A6741" text-decoration="underline">cart1:ShoppingCart</text>
+          <line x1="225" y1="202" x2="385" y2="202" stroke="#4A6741" stroke-width="1"/>
+          <text x="233" y="218" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">cartId = 88</text>
+          <text x="233" y="231" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">totalPrice = 150000</text>
+          <!-- Course -->
+          <rect x="430" y="80" width="130" height="86" rx="4" fill="#F9F6F0" stroke="#D4781A" stroke-width="1.5"/>
+          <text x="495" y="100" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#D4781A" text-decoration="underline">rpl:Course</text>
+          <line x1="430" y1="107" x2="560" y2="107" stroke="#D4781A" stroke-width="1"/>
+          <text x="438" y="122" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">courseId = 7</text>
+          <text x="438" y="135" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">title = "RPL Lanjut"</text>
+          <text x="438" y="148" font-family="DM Mono,monospace" font-size="8" fill="#3A2E24">price = 50000</text>
+          <!-- Links -->
+          <line x1="180" y1="97" x2="225" y2="72" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="183" y="81" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">belongsTo</text>
+          <line x1="305" y1="132" x2="305" y2="175" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="312" y="156" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">has</text>
+          <line x1="385" y1="215" x2="430" y2="160" stroke="#7A6B5A" stroke-width="1.5"/>
+          <text x="387" y="182" font-family="DM Mono,monospace" font-size="8" fill="#7A6B5A">contains</text>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- /wrap uml -->
+</div><!-- /page-uml -->
+
+<!-- QUIZ PAGE -->
+<div class="page" id="page-quiz">
+  <div class="wrap" style="max-width:700px;">
+    <div class="section-label">Uji Pemahaman</div>
+    <div class="section-head">Kuis Interaktif</div>
+    <p style="font-size:.88rem;color:var(--dusty);margin-bottom:24px;font-style:italic;">Klik jawaban yang menurutmu benar.</p>
+    <div id="quiz-container"></div>
+  </div>
+</div>
+
+<!-- CHEAT SHEET -->
+<div class="page" id="page-cheatsheet">
+  <div class="wrap">
+    <div class="section-label">Quick Reference</div>
+    <div class="section-head">Cheat Sheet Lengkap</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:22px;">
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#3B4F5C;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 1 — Nature of Software</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">Def Software</div><div class="def-val">Instructions + Data Structures + Documentation</div></div>
+          <div class="def-item"><div class="def-key">3 Karakteristik</div><div class="def-val">Direkayasa, tidak wear out, banyak custom-built</div></div>
+          <div class="def-item"><div class="def-key">Wear vs Deterioration</div><div class="def-val">HW: wear out fisik. SW: deterioration karena perubahan lingkungan/req</div></div>
+          <div class="def-item"><div class="def-key">7 Tipe</div><div class="def-val">System, Application, Eng/Sci, Embedded, Product-line, Web/Mobile, AI</div></div>
+          <div class="def-item"><div class="def-key">Legacy harus berubah</div><div class="def-val">Adaptasi teknologi, enhance req, extend interop, re-architect</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#B5441A;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 2 — Process Models</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">IEEE def</div><div class="def-val">Systematic, disciplined, quantifiable approach to dev, operation, maintenance</div></div>
+          <div class="def-item"><div class="def-key">Layered Tech</div><div class="def-val">Quality Focus → Process → Methods → Tools</div></div>
+          <div class="def-item"><div class="def-key">5 Framework Act.</div><div class="def-val">Communication → Planning → Modeling → Construction → Deployment</div></div>
+          <div class="def-item"><div class="def-key">4 Process Flows</div><div class="def-val">Linear, Iterative, Evolutionary, Parallel</div></div>
+          <div class="def-item"><div class="def-key">Waterfall masalah</div><div class="def-val">Jarang linear, blocking states, working SW terlambat</div></div>
+          <div class="def-item"><div class="def-key">V-Model</div><div class="def-val">Waterfall + QA. Setiap dev phase ↔ testing phase</div></div>
+          <div class="def-item"><div class="def-key">Spiral 2 fitur</div><div class="def-val">Cyclic approach (kurangi risk), Anchor point milestones</div></div>
+          <div class="def-item"><div class="def-key">UP</div><div class="def-val">Use-case driven, architecture-centric, iterative &amp; incremental. Inception→Elaboration→Construction→Transition</div></div>
+          <div class="def-item"><div class="def-key">PSP activities</div><div class="def-val">Planning → High-level design → Design review → Development → Postmortem</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#4A6741;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 3 — Agile</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">4 Agile Values</div><div class="def-val">Individuals &gt; Process | Working SW &gt; Docs | Customer collab &gt; Contract | Change &gt; Plan</div></div>
+          <div class="def-item"><div class="def-key">XP: user stories</div><div class="def-val">Customer beri nilai (prioritas), tim beri cost (weeks). &gt;3 minggu = pecah</div></div>
+          <div class="def-item"><div class="def-key">XP: project velocity</div><div class="def-val">Jumlah stories di release pertama → estimasi jadwal release berikutnya</div></div>
+          <div class="def-item"><div class="def-key">XP Design artifacts</div><div class="def-val">KIS, CRC cards (satu-satunya design artifact), spike solutions, refactoring</div></div>
+          <div class="def-item"><div class="def-key">XP Coding/Testing</div><div class="def-val">Unit test DULU baru code, pair programming, acceptance test oleh customer</div></div>
+          <div class="def-item"><div class="def-key">Scrum Sprint</div><div class="def-val">Short-term stable. Perubahan masuk backlog, bukan sprint</div></div>
+          <div class="def-item"><div class="def-key">Daily Standup</div><div class="def-val">15 menit. 3 pertanyaan: kemarin? obstacles? rencana?</div></div>
+          <div class="def-item"><div class="def-key">Crystal</div><div class="def-val">Family of process models (bukan satu model), maneuverability</div></div>
+          <div class="def-item"><div class="def-key">FDD feature</div><div class="def-val">"Client-valued function in 2 weeks or less". Template: &lt;action&gt; the &lt;result&gt; &lt;by/for/of/to&gt; a(n) &lt;object&gt;</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#D4781A;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 4 — Requirements Engineering</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">RE 6 tasks</div><div class="def-val">Inception → Elicitation → Elaboration → Negotiation → Specification → Validation</div></div>
+          <div class="def-item"><div class="def-key">Analysis Model</div><div class="def-val">Scenario-based, Class-based, Behavioral (state), Flow-oriented (DFD)</div></div>
+          <div class="def-item"><div class="def-key">Validasi criteria</div><div class="def-val">Consistent, proper abstraction, necessary, unambiguous, achievable, verifiable</div></div>
+          <div class="def-item"><div class="def-key">QFD</div><div class="def-val">Function deployment, information deployment, task deployment, value analysis</div></div>
+          <div class="def-item"><div class="def-key">Use Case consists of</div><div class="def-val">Unique name, participating actors, entry conditions, flow of events, exit conditions, special requirements</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#3B4F5C;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 5 — Requirements Modeling</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">Grammatical Parse</div><div class="def-val">Noun/noun phrase → kandidat class. Verb → kandidat operation</div></div>
+          <div class="def-item"><div class="def-key">7 Manifestasi Class</div><div class="def-val">External entities, Things, Occurrences, Roles, Org units, Places, Structures</div></div>
+          <div class="def-item"><div class="def-key">6 Seleksi Class</div><div class="def-val">Retained info, Needed services, Multiple attrs, Common attrs, Common ops, Essential req</div></div>
+          <div class="def-item"><div class="def-key">3 Collaborations</div><div class="def-val">is-part-of, has-knowledge-of, depends-upon</div></div>
+          <div class="def-item"><div class="def-key">Active vs Passive state</div><div class="def-val">Active = sedang transformasi/processing. Passive = nilai saat ini atribut</div></div>
+          <div class="def-item"><div class="def-key">Guard</div><div class="def-val">Kondisi Boolean yang harus dipenuhi agar transisi state terjadi</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#4A6741;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 6 — UML Diagrams</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">Static views</div><div class="def-val">Class, Object, Component, Package, Deployment</div></div>
+          <div class="def-item"><div class="def-key">Dynamic views</div><div class="def-val">Use Case, Sequence, Collaboration, Activity, Statechart</div></div>
+          <div class="def-item"><div class="def-key">Class 4 relasi</div><div class="def-val">Association (garis), Aggregation (hollow ◇), Composition (filled ◆), Inheritance (△)</div></div>
+          <div class="def-item"><div class="def-key">Include vs Extend</div><div class="def-val">Include = selalu/mandatory. Extend = conditional/exceptional</div></div>
+          <div class="def-item"><div class="def-key">Multiplicity</div><div class="def-val">1, 0..*, 1..*, 0..1, m..n</div></div>
+          <div class="def-item"><div class="def-key">Sequence arrows</div><div class="def-val">Solid → = method call. Dashed ⇢ = return value</div></div>
+          <div class="def-item"><div class="def-key">Swimlane</div><div class="def-val">Activity diagram + siapa yang bertanggung jawab tiap action</div></div>
+          <div class="def-item"><div class="def-key">Object Diagram</div><div class="def-val">Snapshot: instance konkret, nama digarisbawahi, atribut berisi nilai aktual</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border:1px solid var(--warm);border-radius:10px;overflow:hidden;">
+        <div style="background:#B5441A;padding:10px 14px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:white;">Ch 7 — Architectural Design</div>
+        <div class="def-list" style="border:none;border-radius:0;">
+          <div class="def-item"><div class="def-key">5 Styles</div><div class="def-val">Data-centered, Data flow, Call-and-return, OO, Layered</div></div>
+          <div class="def-item"><div class="def-key">5 Considerations</div><div class="def-val">Economy (uncluttered), Visibility (obvious), Spacing (SoC), Symmetry, Emergence</div></div>
+          <div class="def-item"><div class="def-key">Archetype</div><div class="def-val">Class/pattern = core abstraction kritis untuk arsitektur (abstract building blocks)</div></div>
+          <div class="def-item"><div class="def-key">3 Complexity</div><div class="def-val">Sharing dependencies, Flow dependencies, Constrained dependencies</div></div>
+          <div class="def-item"><div class="def-key">Tradeoff 6 langkah</div><div class="def-val">Collect → Elicit → Describe → Evaluate QA → Identify sensitivity → Critique</div></div>
+          <div class="def-item"><div class="def-key">3 Arch. Patterns</div><div class="def-val">Concurrency, Persistence, Distribution (Broker)</div></div>
+        </div>
+      </div>
+
+    </div><!-- /grid -->
+  </div>
+</div><!-- /cheatsheet -->
+
+<script>
+// ── QUIZ DATA ──
+const QS = [
+  {q:"IEEE mendefinisikan Software Engineering sebagai...",o:["Proses membuat program komputer","Penerapan systematic, disciplined, quantifiable approach ke development, operation, dan maintenance of software","Sekumpulan tools dan methods untuk membuat software","Ilmu yang mempelajari algoritma dan struktur data"],a:1,e:"IEEE definition: The application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software. Kata kunci: systematic, disciplined, quantifiable."},
+  {q:"Mengapa software mengalami 'deterioration' meski tidak 'wear out' seperti hardware?",o:["Karena kode program semakin tua dan rusak sendiri","Karena software dibuat manusia yang pasti membuat kesalahan","Karena lingkungan berubah (OS baru, regulasi), requirements bisnis berubah, dan modifikasi menimbulkan bugs baru","Karena hardware yang menjalankan software menjadi usang"],a:2,e:"Software tidak wear out (tidak ada komponen fisik). Deteriorate karena: (1) lingkungan berubah, (2) requirements bisnis berubah, (3) modifikasi untuk fix bugs atau tambah fitur seringkali menimbulkan bugs baru. Failure rate tidak pernah kembali serendah sebelum modifikasi."},
+  {q:"Dalam Waterfall Model, apa yang dimaksud dengan 'blocking states'?",o:["Software di-block karena ada bug critical","Anggota tim yang tugasnya di fase berikutnya harus menunggu idle karena fase saat ini belum selesai","Manager memblokir perubahan requirements","Database terblokir karena concurrent access"],a:1,e:"Blocking states = setiap fase tidak bisa dimulai sebelum fase sebelumnya selesai 100%. Ini menyebabkan idle time. Salah satu kelemahan utama Waterfall."},
+  {q:"Agile Manifesto 4 core values — mana yang termasuk nilai di 'LEFT' (lebih diprioritaskan)?",o:["Comprehensive documentation, Contract negotiation, Following a plan","Processes and tools, Working software, Customer collaboration","Individuals and interactions, Working software, Customer collaboration, Responding to change","Contract negotiation, Processes and tools, Following a plan"],a:2,e:"4 Left values: (1) Individuals & interactions > processes & tools. (2) Working software > comprehensive documentation. (3) Customer collaboration > contract negotiation. (4) Responding to change > following a plan. Agile tidak menolak right values, hanya memprioritaskan left values lebih."},
+  {q:"Dalam XP, 'spike solution' adalah...",o:["Solusi darurat ketika project hampir deadline","Design prototype untuk mengevaluasi design problem yang sulit, guna mengurangi risiko sebelum implementasi penuh","Kode yang ditulis sangat cepat tanpa testing","Pertemuan mendadak untuk memecahkan masalah mendesak"],a:1,e:"Spike solution dalam XP: design prototype yang dibuat KHUSUS untuk mengevaluasi solusi design yang difficult. Tujuannya bukan production code, melainkan mengurangi risiko desain. Dibuang setelah dievaluasi."},
+  {q:"Dalam grammatical parse untuk mengidentifikasi analysis classes, noun phrase menunjukkan...",o:["Kandidat operation/method","Kandidat class atau atribut","Kandidat state transition","Kandidat test case"],a:1,e:"Grammatical parse: underline NOUN atau NOUN PHRASE → kandidat class atau atribut. Underline VERB → kandidat operation/method. Kemudian filter dengan 6 karakteristik seleksi."},
+  {q:"Relasi 'Composition' dalam Class Diagram berbeda dari 'Aggregation' karena...",o:["Composition menggunakan hollow diamond, Aggregation menggunakan filled diamond","Composition adalah has-a yang kuat — part tidak bisa exist tanpa whole. Aggregation adalah has-a yang lemah — part bisa exist independen","Composition hanya untuk class yang sama, Aggregation untuk class berbeda","Tidak ada perbedaan, hanya notasi berbeda"],a:1,e:"Komposisi = has-a KUAT: bagian tidak bisa exist tanpa keseluruhan. Filled diamond ◆ di sisi whole. Contoh: Order - OrderItem (item tidak bisa exist tanpa order). Agregasi = has-a LEMAH: bagian bisa exist independen. Hollow diamond ◇."},
+  {q:"Perbedaan utama antara <<include>> dan <<extend>> dalam Use Case diagram adalah...",o:["Include untuk relasi mandatory (selalu terjadi), Extend untuk relasi kondisional/exceptional","Include untuk actor internal, Extend untuk actor eksternal","Include untuk use case baru, Extend untuk use case dimodifikasi","Keduanya sama saja, hanya notasi berbeda"],a:0,e:"Include: behavior yang SELALU dieksekusi sebagai bagian mandatory (reuse). Arah: use case yang meng-include → yang di-include. Extend: exceptional/seldom invoked cases. Arah: extending use case → extended use case (berbeda dari include!)."},
+  {q:"'Economy' sebagai architectural consideration berarti...",o:["Menghemat biaya pengembangan semaksimal mungkin","Software terbaik adalah uncluttered dan menggunakan abstraction untuk mengurangi unnecessary detail","Menggunakan komponen yang paling murah","Meminimalisasi jumlah developer"],a:1,e:"Economy dalam architectural design: best software is UNCLUTTERED dan relies on abstraction to reduce unnecessary detail. Prinsip ini mendorong simplicity dan elegance — bukan tentang biaya uang."},
+  {q:"'Umbrella activities' dalam software engineering diterapkan...",o:["Hanya pada fase requirements","Hanya pada fase construction","Hanya pada fase testing","Sepanjang proses software engineering, tidak terbatas pada satu fase"],a:3,e:"Umbrella activities diterapkan SEPANJANG process — bukan hanya di satu fase. Termasuk: Risk management, QA, Technical reviews, Project tracking & control, Configuration management, Reusability management."},
+  {q:"Spiral Model memiliki 2 fitur khas. Salah satunya adalah 'Anchor Point Milestones'. Artinya...",o:["Titik di mana proyek bisa dibatalkan","Memastikan komitmen stakeholder terhadap solusi yang feasible dan mutually satisfactory di setiap siklus","Checkpoint untuk mengevaluasi kualitas kode","Moment di mana customer membayar"],a:1,e:"2 fitur khas Spiral: (1) Cyclic approach: meningkatkan degree of definition & implementation sambil mengurangi degree of risk. (2) Anchor point milestones: memastikan komitmen stakeholder terhadap solusi yang feasible dan mutually satisfactory. Spiral adalah risk-driven process model generator."},
+  {q:"Dalam Scrum, perubahan requirements baru yang datang saat Sprint berlangsung harus...",o:["Langsung diimplementasikan dalam sprint yang sedang berjalan","Ditolak sepenuhnya oleh tim","Dimasukkan ke Product Backlog untuk sprint berikutnya","Dinegosiasikan dengan customer untuk segera dikerjakan"],a:2,e:"Dalam Scrum, Sprint bersifat short-term dan STABLE. Perubahan TIDAK diintroduksi dalam sprint yang sedang berjalan — mereka dimasukkan ke Product Backlog dan akan dijadwalkan di sprint berikutnya sesuai prioritas. Ini yang menjaga stabilitas dan predictability sprint."},
+];
+
+let cur=0, correct=0, answered=0;
+function renderQ(){
+  const c=document.getElementById('quiz-container');
+  const q=QS[cur];
+  c.innerHTML='<div class="quiz-wrap">'
+    +'<div class="quiz-score">Soal '+(cur+1)+'/'+QS.length+' &nbsp;·&nbsp; Benar: '+correct+'/'+answered+'</div>'
+    +'<div class="quiz-q">'+q.q+'</div>'
+    +'<div class="quiz-opts">'
+    +q.o.map((o,i)=>'<button class="quiz-opt" onclick="ans('+i+')">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('')
+    +'</div>'
+    +'<div class="quiz-exp" id="qexp">💡 '+q.e+'</div>'
+    +'<div class="quiz-nav">'
+    +'<button class="quiz-btn" onclick="prev()" '+(cur===0?'disabled style="opacity:.3"':'')+'>← Sebelumnya</button>'
+    +'<button class="quiz-btn primary" id="nxtbtn" style="display:none" onclick="nxt()">Berikutnya →</button>'
+    +'</div></div>';
+}
+function ans(i){
+  const q=QS[cur];
+  const opts=document.querySelectorAll('.quiz-opt');
+  if([...opts].some(o=>o.classList.contains('correct')||o.classList.contains('wrong')))return;
+  answered++;
+  if(i===q.a){correct++;opts[i].classList.add('correct');}
+  else{opts[i].classList.add('wrong');opts[q.a].classList.add('correct');}
+  opts.forEach(o=>o.classList.add('locked'));
+  document.getElementById('qexp').style.display='block';
+  const nb=document.getElementById('nxtbtn');
+  if(nb)nb.style.display='block';
+}
+function nxt(){if(cur<QS.length-1){cur++;renderQ();}}
+function prev(){if(cur>0){cur--;renderQ();}}
+
+// ── NAVIGATION ──
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const m={home:0,materi:1,uml:2,quiz:3,cheatsheet:4};
+  document.querySelectorAll('.nav-tab')[m[id]].classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='quiz')renderQ();
+}
+function goMateri(ch){
+  goPage('materi');
+  setTimeout(()=>showCh(ch,null),50);
+}
+function showCh(id,btn){
+  document.querySelectorAll('.ch-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+function showUML(id,btn){
+  document.querySelectorAll('#page-uml .inner-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#page-uml .inner-tab').forEach(t=>t.classList.remove('active'));
+  const el=document.getElementById('uml-'+id);
+  if(el)el.classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+function showPanel(panelId,btn){
+  const parent=btn.closest('.ch-section')||btn.closest('.inner-panel')||btn.parentElement.parentElement;
+  parent.querySelectorAll('.inner-panel').forEach(p=>p.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  const panel=document.getElementById(panelId);
+  if(panel)panel.classList.add('active');
+  btn.classList.add('active');
+}
+function toggleC(el){el.classList.toggle('open');}
+
+// INIT
+renderQ();
+</script>
+</body>
+</html>
